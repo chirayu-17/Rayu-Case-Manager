@@ -1,23 +1,35 @@
-"use client";
+'use client';
 
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/shared/app-shell';
-import { Breadcrumb } from '@/components/layout/breadcrumb';
-import { StatCard } from '@/components/dashboard/stat-card';
-import { dashboardStats } from '@/lib/mock-data';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function DashboardPage() {
+export default function DashboardRedirectPage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const role = localStorage.getItem('userRole');
+    if (role === 'lawyer') {
+      router.replace('/dashboard/lawyer');
+    } else if (role === 'client') {
+      router.replace('/dashboard/client');
+    } else {
+      // Default redirect if no role is found
+      router.replace('/');
+    }
+  }, [router]);
+
   return (
     <AppShell>
-      <Breadcrumb />
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {dashboardStats.map((stat, index) => (
-          <StatCard
-            key={index}
-            title={stat.title}
-            value={stat.value}
-          />
-        ))}
-      </div>
+        <Card className="bg-white">
+            <CardHeader>
+                <CardTitle>Redirecting...</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-gray-500">Please wait while we redirect you to your dashboard.</p>
+            </CardContent>
+        </Card>
     </AppShell>
   );
 }

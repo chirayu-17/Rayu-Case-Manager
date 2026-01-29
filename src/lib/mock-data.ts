@@ -75,6 +75,26 @@ export const mockData = {
   cases,
 };
 
+export const clientData = {
+    caseStatus: CaseStatus.InTrouble,
+    caseDetails: "Ongoing investigation regarding unauthorized billboard advertising.",
+    lawyer: {
+      name: "Saul Goodman",
+      firm: "Saul Goodman & Associates",
+      motto: "Better Call Saul!",
+      phone: "505-503-4455",
+    },
+    upcomingDates: [
+      { date: "2024-08-15", description: "Preliminary Hearing" },
+      { date: "2024-09-02", description: "Discovery Deadline" },
+    ],
+    documents: [
+      { name: "Case_Brief_HML-0417.pdf", size: "2.3 MB" },
+      { name: "Evidence_Log_Photos.zip", size: "15.8 MB" },
+      { name: "Subpoena_Lalo_S.pdf", size: "0.8 MB" },
+    ]
+};
+
 export const dashboardStats = [
     { title: 'Total Cases', value: 104 },
     { title: 'Hearing This Week', value: 4 },
