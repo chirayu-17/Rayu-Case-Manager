@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
@@ -14,6 +15,7 @@ export default function CloudWatchForm() {
   const [eyePos, setEyePos] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);
   const router = useRouter();
+  const loginCloudImage = PlaceHolderImages.find((p) => p.id === 'login-cloud');
 
   useEffect(() => {
     const handleMouse = (e: MouseEvent) => setCursor({ x: e.clientX, y: e.clientY });
@@ -54,11 +56,12 @@ export default function CloudWatchForm() {
         {/* Cartoon Face */}
           <div className="relative w-72 h-40">
             <Image
-              src="https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/cloud.jpg"
+              src={loginCloudImage?.imageUrl || "https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/cloud.jpg"}
               alt="cartoon"
               width={288}
               height={160}
               className="w-full h-full object-cover rounded-md"
+              data-ai-hint={loginCloudImage?.imageHint}
             />
 
             {["left", "right"].map((side, idx) => (

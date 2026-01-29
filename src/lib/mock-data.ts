@@ -74,3 +74,18 @@ export const mockData = {
   stats,
   cases,
 };
+
+export const dashboardStats = [
+    { title: 'Total Cases', value: 104 },
+    { title: 'Hearing This Week', value: 4 },
+    { title: 'Hearing Next Week', value: 2 },
+    { title: 'Waiting for Decision', value: 1 },
+    { title: 'In Favour', value: 12 },
+    { title: 'Against', value: 21 },
+    { title: 'Direction', value: 3 },
+    { title: ' ', value: ' '},
+    { title: 'Closed Cases', value: 2 },
+    { title: 'CLOSED', value: 7 },
+    { title: 'Sub judice', value: 1 },
+    { title: 'Lost', value: 0 },
+  ];
