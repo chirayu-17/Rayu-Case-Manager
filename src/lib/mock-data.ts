@@ -95,6 +95,63 @@ export const clientData = {
     ]
 };
 
+export const dashboardData = {
+  activeCases: {
+    data: [
+      { status: 'Active', count: 275, fill: 'var(--color-active)' },
+      { status: 'Pending', count: 50, fill: 'var(--color-pending)' },
+      { status: 'Closed', count: 150, fill: 'var(--color-closed)' },
+    ],
+    config: {
+      count: {
+        label: 'Count',
+      },
+      active: {
+        label: 'Active',
+        color: 'hsl(var(--chart-1))',
+      },
+      pending: {
+        label: 'Pending',
+        color: 'hsl(var(--chart-3))',
+      },
+      closed: {
+        label: 'Closed',
+        color: 'hsl(var(--chart-2))',
+      },
+    },
+  },
+  upcomingHearings: [
+    {
+      day: 'Sun',
+      date: 27,
+      title: 'Scheduled Court Date',
+      clients: ['Prirmon', 'Arann - Case #394'],
+    },
+    {
+      day: 'Mon',
+      date: 18,
+      title: 'Scheduled Court 2022',
+      clients: ['Keney', 'Arann - Case #402'],
+    },
+    {
+      day: 'Sun',
+      date: 23,
+      title: 'Scheduled Court 2022',
+      clients: ['Prirmon'],
+    },
+  ],
+  taskSummary: [
+    { title: 'Filings', progress: 90, total: 100 },
+    { title: 'Research', progress: 115, total: 100 },
+    { title: 'Client Meetings', progress: 90, total: 100 },
+  ],
+  recentActivity: [
+    { description: 'Updated Admin Vormer.', time: '20 minutes ago' },
+    { description: 'Updated Research.', time: '17 minutes ago' },
+    { description: 'Updated Client Meetings.', time: '20 minutes ago' },
+  ],
+};
+
 export const dashboardStats = [
     { title: 'Total Cases', value: 104 },
     { title: 'Hearing This Week', value: 4 },

@@ -4,13 +4,13 @@
 
 @layer base {
   :root {
-    --background: 240 10% 98%; /* light grey */
+    --background: 240 5% 96%;
     --foreground: 240 6% 10%;
-    --card: 0 0% 100%; /* white */
+    --card: 0 0% 100%;
     --card-foreground: 240 6% 10%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 6% 10%;
-    --primary: 221 83% 53%; /* blue */
+    --primary: 221 83% 53%;
     --primary-foreground: 0 0% 100%;
     --secondary: 240 5% 96%;
     --secondary-foreground: 240 6% 10%;
@@ -24,6 +24,11 @@
     --input: 240 6% 90%;
     --ring: 221 83% 53%;
     --radius: 0.5rem;
+    --chart-1: hsl(221, 83%, 53%);
+    --chart-2: hsl(240, 5%, 65%);
+    --chart-3: hsl(35, 92%, 55%);
+    --chart-4: hsl(var(--chart-4));
+    --chart-5: hsl(var(--chart-5));
   }
 
   .dark {

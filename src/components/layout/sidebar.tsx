@@ -1,50 +1,70 @@
-'use client'
+'use client';
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { cn } from "@/lib/utils"
-import { ChevronDown, Circle } from "lucide-react"
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import {
+  Home,
+  FolderKanban,
+  Calendar,
+  FileText,
+  Users,
+  Settings,
+  LucideIcon,
+} from 'lucide-react';
 
-const sidebarNavs = [
-    { title: 'Legal Dashboard', href: '/dashboard' },
-    { title: 'Manage Legal', href: '/cases' },
-    { title: 'Lawyers', href: '/clients' },
-    { title: 'Settings', href: '/billing' },
-    { title: 'Reports', href: '/evidence' },
-]
+interface NavLink {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+}
+
+const navLinks: NavLink[] = [
+  { href: '/dashboard', label: 'Dashboard', icon: Home },
+  { href: '/cases', label: 'Cases', icon: FolderKanban },
+  { href: '/calendar', label: 'Calendar', icon: Calendar },
+  { href: '/documents', label: 'Documents', icon: FileText },
+  { href: '/clients', label: 'Clients', icon: Users },
+  { href: '/settings', label: 'Settings', icon: Settings },
+];
 
 export function Sidebar() {
-    const pathname = usePathname()
-    return (
-        <aside className="fixed top-16 left-0 z-30 w-64 h-full bg-white border-r">
-            <div className="p-4">
-                <button className="w-full flex items-center justify-between p-2 text-left bg-gray-100 rounded-md">
-                    <span className="flex items-center text-sm font-semibold">
-                        <Circle className="w-2 h-2 mr-2 text-blue-600 fill-current" />
-                        LCMS
-                    </span>
-                    <ChevronDown className="w-4 h-4" />
-                </button>
-            </div>
-            <nav className="px-4">
-                <ul>
-                    {sidebarNavs.map((nav) => (
-                        <li key={nav.title}>
-                            <Link 
-                                href={nav.href} 
-                                className={cn(
-                                    "block px-3 py-2 text-sm rounded-md",
-                                    pathname === nav.href
-                                        ? "font-semibold text-blue-600 bg-blue-50"
-                                        : "text-gray-600 hover:bg-gray-50"
-                                )}
-                            >
-                                {nav.title}
-                            </Link>
-                        </li>
-                    ))}
-                </ul>
-            </nav>
-        </aside>
-    )
+  const pathname = usePathname();
+
+  return (
+    <aside className="fixed left-0 top-0 z-50 flex h-full w-64 flex-col bg-primary text-primary-foreground">
+      <div className="p-6">
+        <Link href="/dashboard" className="block">
+          <h1 className="text-3xl font-bold">RayuSH</h1>
+          <p className="text-sm text-primary-foreground/80">
+            Case Management System
+          </p>
+        </Link>
+      </div>
+
+      <nav className="flex-1 px-4">
+        <ul className="space-y-2">
+          {navLinks.map((link) => {
+            const isActive = pathname.startsWith(link.href);
+            return (
+              <li key={link.href}>
+                <Link
+                  href={link.href}
+                  className={cn(
+                    'flex items-center gap-3 rounded-md px-4 py-3 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'bg-primary-foreground/10'
+                      : 'hover:bg-primary-foreground/5'
+                  )}
+                >
+                  <link.icon className="h-5 w-5" />
+                  <span>{link.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    </aside>
+  );
 }

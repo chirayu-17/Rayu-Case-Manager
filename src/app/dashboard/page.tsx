@@ -1,35 +1,23 @@
-'use client';
-
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import {
+  ActiveCasesChart,
+} from '@/components/dashboard/active-cases-chart';
+import { RecentActivity } from '@/components/dashboard/recent-activity';
+import { TaskSummary } from '@/components/dashboard/task-summary';
+import {
+  UpcomingHearings,
+} from '@/components/dashboard/upcoming-hearings';
 import { AppShell } from '@/components/shared/app-shell';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
-export default function DashboardRedirectPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    const role = localStorage.getItem('userRole');
-    if (role === 'lawyer') {
-      router.replace('/dashboard/lawyer');
-    } else if (role === 'client') {
-      router.replace('/dashboard/client');
-    } else {
-      // Default redirect if no role is found
-      router.replace('/');
-    }
-  }, [router]);
-
+export default function DashboardPage() {
   return (
     <AppShell>
-        <Card className="bg-white">
-            <CardHeader>
-                <CardTitle>Redirecting...</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <p className="text-gray-500">Please wait while we redirect you to your dashboard.</p>
-            </CardContent>
-        </Card>
+        <h1 className="text-3xl font-bold mb-6">Dashboard</h1>
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ActiveCasesChart />
+            <UpcomingHearings />
+            <TaskSummary />
+            <RecentActivity />
+        </div>
     </AppShell>
   );
 }
