@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
@@ -144,6 +145,20 @@ export default function CloudWatchForm() {
                   onFocus={() => setIsTyping(true)}
                   onBlur={() => setIsTyping(false)}
                 />
+              </div>
+              <div className="items-top flex space-x-2">
+                <Checkbox id="terms1" />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="terms1"
+                    className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                  >
+                    Accept terms and conditions
+                  </label>
+                  <p className="text-sm text-muted-foreground">
+                    You agree to our Terms of Service and Privacy Policy.
+                  </p>
+                </div>
               </div>
               <Button type="submit" className="mt-2 w-full">Sign Up</Button>
             </form>
