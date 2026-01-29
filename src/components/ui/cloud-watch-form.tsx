@@ -80,7 +80,7 @@ export default function CloudWatchForm() {
     initiateEmailSignIn(auth, signInEmail, signInPassword);
   };
 
-  const handleSignUp = async (e: React.FormEvent) => {
+  const handleSignUp = (e: React.FormEvent) => {
     e.preventDefault();
     if (!signUpEmail || !signUpPassword || !signUpName) {
       toast({
@@ -90,28 +90,10 @@ export default function CloudWatchForm() {
       });
       return;
     }
-    try {
-      // First, create the user in Firebase Auth
-      await initiateEmailSignUp(auth, signUpEmail, signUpPassword);
-      
-      // We can't get the user immediately, so we need to rely on onAuthStateChanged
-      // to trigger the profile creation. A better way is to use a cloud function
-      // on user creation, but for client-side only:
-      // A listener in a higher-order component would see the new user and then create the doc.
-      // For this implementation, we will assume the login is successful and the user object will be available shortly.
-      // The redirect logic handles moving to the dashboard.
-      toast({
-        title: 'Account Created',
-        description: "You can now sign in.",
-      });
-
-    } catch (error: any) {
-      toast({
-        variant: 'destructive',
-        title: 'Sign-up Failed',
-        description: error.message,
-      });
-    }
+    // initiateEmailSignUp will now handle its own errors via the .catch() block inside it.
+    // A successful signup will trigger the onAuthStateChanged listener, which will
+    // update the `user` state and cause a redirect via the useEffect.
+    initiateEmailSignUp(auth, signUpEmail, signUpPassword);
   };
 
   if (isUserLoading) {

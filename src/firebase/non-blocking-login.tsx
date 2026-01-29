@@ -1,29 +1,68 @@
 'use client';
 import {
-  Auth, // Import Auth type for type hinting
+  Auth,
   signInAnonymously,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  // Assume getAuth and app are initialized elsewhere
+  FirebaseError,
 } from 'firebase/auth';
+import { toast } from '@/hooks/use-toast';
+
+const getAuthErrorMessage = (error: FirebaseError): string => {
+    switch (error.code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
+            return 'The email or password you entered is incorrect.';
+        case 'auth/email-already-in-use':
+            return 'This email is already registered. Please sign in or use a different email.';
+        case 'auth/weak-password':
+            return 'The password is too weak. Please use a stronger password (at least 6 characters).';
+        case 'auth/invalid-email':
+            return 'The email address is not valid.';
+        default:
+            return error.message || 'An unexpected error occurred. Please try again.';
+    }
+};
 
 /** Initiate anonymous sign-in (non-blocking). */
 export function initiateAnonymousSignIn(authInstance: Auth): void {
   // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
-  signInAnonymously(authInstance);
+  signInAnonymously(authInstance).catch((error: FirebaseError) => {
+    console.error("Anonymous sign-in error:", error);
+    toast({
+      variant: 'destructive',
+      title: 'Sign-in Failed',
+      description: getAuthErrorMessage(error),
+    });
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-up (non-blocking). */
 export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password);
+  createUserWithEmailAndPassword(authInstance, email, password).catch((error: FirebaseError) => {
+    console.error("Sign-up error:", error);
+    toast({
+      variant: 'destructive',
+      title: 'Sign-up Failed',
+      description: getAuthErrorMessage(error),
+    });
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
 
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
-  signInWithEmailAndPassword(authInstance, email, password);
+  signInWithEmailAndPassword(authInstance, email, password).catch((error: FirebaseError) => {
+    console.error("Sign-in error:", error);
+    toast({
+      variant: 'destructive',
+      title: 'Sign-in Failed',
+      description: getAuthErrorMessage(error),
+    });
+  });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
