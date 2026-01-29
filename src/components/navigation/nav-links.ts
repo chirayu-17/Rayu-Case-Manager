@@ -1,11 +1,11 @@
-import { Briefcase, Users, FolderKanban, Banknote } from "lucide-react";
+import { Home, Users, FolderKanban, Banknote } from "lucide-react";
 import type { NavLink } from "@/lib/mock-data";
 
 export const navLinks: NavLink[] = [
   {
-    href: "/",
+    href: "/dashboard",
     label: "The Office",
-    icon: Briefcase,
+    icon: Home,
   },
   {
     href: "/cases",

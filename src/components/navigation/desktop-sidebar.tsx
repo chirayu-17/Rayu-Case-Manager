@@ -10,7 +10,7 @@ export function DesktopSidebar() {
   return (
     <aside className="hidden md:flex flex-col fixed top-0 left-0 h-full w-56 bg-black border-r border-border">
       <div className="p-6">
-        <Link href="/" className="block">
+        <Link href="/dashboard" className="block">
           <h1 className="font-headline text-2xl text-primary">
             RayuSH
           </h1>
