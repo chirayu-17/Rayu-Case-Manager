@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
@@ -41,9 +42,13 @@ export default function CloudWatchForm() {
   }
 
   return (
-    <div className="flex items-center justify-center h-full p-4">
+    <div className="flex items-center justify-center min-h-screen p-4">
       <div className="bg-white/30 backdrop-blur-md rounded-xl shadow-xl p-8 flex flex-col items-center gap-6 max-w-md w-full border">
         
+        <div className="text-center">
+            <h1 className="font-headline text-4xl text-primary">RayuSH Case Flow</h1>
+        </div>
+
         {/* Cartoon Face */}
           <div className="relative w-72 h-40">
             <Image
@@ -89,31 +94,56 @@ export default function CloudWatchForm() {
             ))}
           </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4">
-          <div className="flex flex-col">
-            <Label>Name</Label>
-            <Input placeholder="Your Name" />
-          </div>
-          <div className="flex flex-col">
-            <Label>Email</Label>
-            <Input type="email" placeholder="Your Email" />
-          </div>
-          <div className="flex flex-col">
-            <Label>Username</Label>
-            <Input placeholder="Username" />
-          </div>
-          <div className="flex flex-col">
-            <Label>Password</Label>
-            <Input
-              type="password"
-              placeholder="Password"
-              onFocus={() => setIsTyping(true)}
-              onBlur={() => setIsTyping(false)}
-            />
-          </div>
-          <Button type="submit" className="mt-2 w-full">Submit</Button>
-        </form>
+        <Tabs defaultValue="signin" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="signin">Sign In</TabsTrigger>
+            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          </TabsList>
+          <TabsContent value="signin">
+            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 pt-4">
+              <div className="flex flex-col gap-2">
+                <Label>Email</Label>
+                <Input type="email" placeholder="Your Email" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>Password</Label>
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  onFocus={() => setIsTyping(true)}
+                  onBlur={() => setIsTyping(false)}
+                />
+              </div>
+              <Button type="submit" className="mt-2 w-full">Sign In</Button>
+            </form>
+          </TabsContent>
+          <TabsContent value="signup">
+            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 pt-4">
+              <div className="flex flex-col gap-2">
+                <Label>Name</Label>
+                <Input placeholder="Your Name" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>Email</Label>
+                <Input type="email" placeholder="Your Email" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>Username</Label>
+                <Input placeholder="Username" />
+              </div>
+              <div className="flex flex-col gap-2">
+                <Label>Password</Label>
+                <Input
+                  type="password"
+                  placeholder="Password"
+                  onFocus={() => setIsTyping(true)}
+                  onBlur={() => setIsTyping(false)}
+                />
+              </div>
+              <Button type="submit" className="mt-2 w-full">Sign Up</Button>
+            </form>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

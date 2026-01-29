@@ -391,7 +391,7 @@ class Star {
 export function SpiralAnimation() {
     const canvasRef = useRef<HTMLCanvasElement>(null)
     const animationRef = useRef<AnimationController | null>(null)
-    const [dimensions, setDimensions] = useState({ width: window.innerWidth, height: window.innerHeight })
+    const [dimensions, setDimensions] = useState({ width: 0, height: 0 })
     
     // 处理窗口大小变化
     useEffect(() => {
@@ -414,6 +414,10 @@ export function SpiralAnimation() {
         
         const ctx = canvas.getContext('2d')
         if (!ctx) return
+
+        if (dimensions.width === 0 || dimensions.height === 0) {
+            return;
+        }
         
         // 处理DPR以解决模糊问题
         const dpr = window.devicePixelRatio || 1
