@@ -29,7 +29,6 @@ const getAuthErrorMessage = (error: FirebaseError): string => {
 export function initiateAnonymousSignIn(authInstance: Auth): void {
   // CRITICAL: Call signInAnonymously directly. Do NOT use 'await signInAnonymously(...)'.
   signInAnonymously(authInstance).catch((error: FirebaseError) => {
-    console.error("Anonymous sign-in error:", error);
     toast({
       variant: 'destructive',
       title: 'Sign-in Failed',
@@ -43,7 +42,6 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
   createUserWithEmailAndPassword(authInstance, email, password).catch((error: FirebaseError) => {
-    console.error("Sign-up error:", error);
     toast({
       variant: 'destructive',
       title: 'Sign-up Failed',
@@ -57,7 +55,6 @@ export function initiateEmailSignUp(authInstance: Auth, email: string, password:
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
   // CRITICAL: Call signInWithEmailAndPassword directly. Do NOT use 'await signInWithEmailAndPassword(...)'.
   signInWithEmailAndPassword(authInstance, email, password).catch((error: FirebaseError) => {
-    console.error("Sign-in error:", error);
     toast({
       variant: 'destructive',
       title: 'Sign-in Failed',
