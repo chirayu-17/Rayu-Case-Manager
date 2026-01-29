@@ -1,0 +1,76 @@
+import type { LucideIcon } from "lucide-react";
+
+export enum CaseStatus {
+  InTrouble = "In Trouble",
+  AllGood = "All Good",
+  SlippinJimmy = "Slippin' Jimmy",
+}
+
+export type Case = {
+  id: string;
+  clientAlias: string;
+  offense: string;
+  status: CaseStatus;
+};
+
+export type Stat = {
+  title: string;
+  value: string | number;
+  icon: LucideIcon;
+};
+
+export type NavLink = {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+};
+
+const stats = {
+  activeCases: 12,
+  billableHours: 478,
+  successRate: 92,
+};
+
+const cases: Case[] = [
+  {
+    id: "HML-0417",
+    clientAlias: "Lalo S.",
+    offense: "Travel without approved itinerary",
+    status: CaseStatus.InTrouble,
+  },
+  {
+    id: "VGA-0110",
+    clientAlias: "Ignacio V.",
+    offense: "Unauthorized asset liquidation",
+    status: CaseStatus.SlippinJimmy,
+  },
+  {
+    id: "WEX-1968",
+    clientAlias: "Kim W.",
+    offense: "Pro bono with complications",
+    status: CaseStatus.AllGood,
+  },
+  {
+    id: "EHR-2002",
+    clientAlias: "Mike E.",
+    offense: "Vigilante justice",
+    status: CaseStatus.AllGood,
+  },
+  {
+    id: "GMN-0915",
+    clientAlias: "Jimmy M.",
+    offense: "Billboard defamation",
+    status: CaseStatus.SlippinJimmy,
+  },
+  {
+    id: "FRG-0408",
+    clientAlias: "Gus F.",
+    offense: "DEA compliance audit",
+    status: CaseStatus.AllGood,
+  },
+];
+
+export const mockData = {
+  stats,
+  cases,
+};
