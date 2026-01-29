@@ -9,14 +9,12 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Checkbox } from "@/components/ui/checkbox";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
   const [eyePos, setEyePos] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);
-  const [role, setRole] = useState("client");
   const router = useRouter();
   const loginCloudImage = PlaceHolderImages.find((p) => p.id === 'login-cloud');
 
@@ -43,29 +41,10 @@ export default function CloudWatchForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    localStorage.setItem('userRole', role);
-    if (role === "lawyer") {
-        router.push('/dashboard/lawyer');
-    } else {
-        router.push('/dashboard/client');
-    }
+    // Default to the client role for now
+    localStorage.setItem('userRole', 'client');
+    router.push('/dashboard');
   }
-
-  const RoleSelector = () => (
-    <div className="flex flex-col gap-2 pt-2">
-      <Label>Your Role</Label>
-      <RadioGroup defaultValue="client" onValueChange={setRole} className="flex items-center space-x-4">
-        <div className="flex items-center space-x-2">
-          <RadioGroupItem value="client" id="r-client" />
-          <Label htmlFor="r-client" className="font-normal">Client</Label>
-        </div>
-        <div className="flex items-center space-x-2">
-          <RadioGroupItem value="lawyer" id="r-lawyer" />
-          <Label htmlFor="r-lawyer" className="font-normal">Lawyer</Label>
-        </div>
-      </RadioGroup>
-    </div>
-  );
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
@@ -144,7 +123,6 @@ export default function CloudWatchForm() {
                   suppressHydrationWarning
                 />
               </div>
-              <RoleSelector />
               <Button type="submit" className="mt-2 w-full" suppressHydrationWarning>Sign In</Button>
             </form>
           </TabsContent>
@@ -172,7 +150,6 @@ export default function CloudWatchForm() {
                   suppressHydrationWarning
                 />
               </div>
-               <RoleSelector />
               <div className="items-top flex space-x-2 pt-2">
                 <Checkbox id="terms1" />
                 <div className="grid gap-1.5 leading-none">
