@@ -1,3 +1,5 @@
+"use client";
+
 import { AppShell } from '@/components/shared/app-shell';
 import { Button } from '@/components/ui/button';
 import { mockData } from '@/lib/mock-data';
