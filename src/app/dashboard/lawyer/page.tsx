@@ -13,32 +13,41 @@ import {
 import { Button } from '@/components/ui/button';
 import { mockData } from '@/lib/mock-data';
 import { StatusBadge } from '@/components/cases/status-badge';
-import { BookUser, FilePlus, Receipt } from 'lucide-react';
+import { BookUser, FilePlus, Receipt, type LucideIcon } from 'lucide-react';
 
 export default function LawyerDashboardPage() {
   const { stats, cases } = mockData;
 
   const dashboardStats = [
-    { title: 'Total Cases', value: stats.activeCases, icon: BookUser },
-    { title: 'Billable Hours', value: stats.billableHours, icon: FilePlus },
-    { title: 'Success Rate', value: `${stats.successRate}%`, icon: Receipt },
+    { title: 'Total Cases', value: stats.activeCases, iconName: 'BookUser' },
+    { title: 'Billable Hours', value: stats.billableHours, iconName: 'FilePlus' },
+    { title: 'Success Rate', value: `${stats.successRate}%`, iconName: 'Receipt' },
   ];
+  
+  const icons: { [key: string]: LucideIcon } = {
+    BookUser,
+    FilePlus,
+    Receipt,
+  };
 
   return (
     <AppShell>
       <div className="space-y-6">
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {dashboardStats.map((stat) => (
-            <Card key={stat.title} className="bg-white">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-500">{stat.title}</CardTitle>
-                <stat.icon className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-4xl font-bold text-gray-800">{stat.value}</div>
-              </CardContent>
-            </Card>
-          ))}
+          {dashboardStats.map((stat) => {
+            const Icon = icons[stat.iconName];
+            return (
+              <Card key={stat.title} className="bg-white">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                  <CardTitle className="text-sm font-medium text-gray-500">{stat.title}</CardTitle>
+                  {Icon && <Icon className="h-4 w-4 text-muted-foreground" />}
+                </CardHeader>
+                <CardContent>
+                  <div className="text-4xl font-bold text-gray-800">{stat.value}</div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
 
         <Card className="bg-white">
