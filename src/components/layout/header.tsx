@@ -33,15 +33,25 @@ export function Header() {
         <Input
           placeholder="Search"
           className="w-full max-w-sm pl-9"
+          suppressHydrationWarning
         />
       </div>
-      <Button variant="ghost" size="icon" className="rounded-full">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="rounded-full"
+        suppressHydrationWarning
+      >
         <Bell className="h-5 w-5" />
         <span className="sr-only">Notifications</span>
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" className="relative h-9 w-9 rounded-full">
+          <Button
+            variant="ghost"
+            className="relative h-9 w-9 rounded-full"
+            suppressHydrationWarning
+          >
             <Avatar className="h-9 w-9">
               <AvatarImage
                 src={userAvatar?.imageUrl}
