@@ -46,7 +46,9 @@ export default function CloudWatchForm() {
       <div className="bg-white/30 backdrop-blur-md rounded-xl shadow-xl p-8 flex flex-col items-center gap-6 max-w-md w-full border">
         
         <div className="text-center">
-            <h1 className="font-headline text-4xl text-primary">RayuSH Case Flow</h1>
+            <h1 className="font-headline text-5xl font-bold bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
+              RayuSH
+            </h1>
         </div>
 
         {/* Cartoon Face */}
