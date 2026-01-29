@@ -10,6 +10,7 @@ import {
   FileText,
   Users,
   Settings,
+  User,
   LucideIcon,
 } from 'lucide-react';
 
@@ -25,6 +26,7 @@ const navLinks: NavLink[] = [
   { href: '/calendar', label: 'Calendar', icon: Calendar },
   { href: '/documents', label: 'Documents', icon: FileText },
   { href: '/clients', label: 'Clients', icon: Users },
+  { href: '/profile', label: 'Profile', icon: User },
   { href: '/settings', label: 'Settings', icon: Settings },
 ];
 
