@@ -8,7 +8,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <Sidebar />
       <div className="flex flex-col sm:pl-64">
         <Header />
-        <main className="flex-1 p-6">{children}</main>
+        <main className="relative flex-1 p-6">{children}</main>
       </div>
     </div>
   );
