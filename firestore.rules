@@ -1,0 +1,137 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * Core Philosophy: This ruleset enforces a strict ownership model for a legal case
+     * management application. All data, including clients, cases, evidence, and billing,
+     * is secured based on the user who created the root 'client' record. This ensures
+     * that a user can only access and manage the data for clients they are responsible for.
+     *
+     * Data Structure: Data is hierarchically organized to represent relationships naturally.
+     * Clients are top-level documents in the `/clients` collection. All related data,
+     * such as cases, evidence, and billing, are nested in subcollections under the
+     * specific client document they belong to (e.g., `/clients/{clientId}/cases/{caseId}`).
+     *
+     * Key Security Decisions:
+     * - Strict Ownership: Access to any document or subcollection is granted only if the
+     *   requesting user is the owner of the parent `/clients/{clientId}` document.
+     * - No Public Listing: Listing all clients in the database is explicitly disallowed
+     *   to prevent data leakage between users. Users can only fetch clients they own via
+     *   a secure query (`where('ownerId', '==', auth.uid)`).
+     * - Authorization over Validation: In this prototyping phase, rules focus on *who*
+     *   can access data, not the specific *shape* of the data. Only fields critical for
+     *   relational integrity (e.g., `ownerId`, `clientId`, `caseId`) are validated.
+     *
+     * Denormalization for Authorization: To enable this security model, each document in
+     * the top-level `/clients` collection MUST have an `ownerId` field containing the
+     * UID of the user who manages that client. This field is the single source of truth for
+     * all authorization decisions in the nested data tree, avoiding slow and costly
+     * cross-collection queries in the security rules.
+     *
+     * Structural Segregation: Each data type (Client, Case, Evidence, Billing) is stored
+     * in its own dedicated collection or subcollection. This keeps the rules for each
+     * data type clean, simple, and focused on its specific access patterns.
+     */
+
+    // -------------------------------------------------------------------------
+    // Helper Functions
+    // -------------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the requesting user is the owner of a specific client document.
+     * Ownership is determined by an `ownerId` field on the client document.
+     * This requires one `get` operation for any nested resource check.
+     * @param clientId The ID of the client document to check.
+     */
+    function isClientOwner(clientId) {
+      return isSignedIn() && get(/databases/$(database)/documents/clients/$(clientId)).data.ownerId == request.auth.uid;
+    }
+
+    /**
+     * Checks if the requesting user is the owner of an *existing* client document.
+     * Used for update and delete operations to prevent writes on non-existent data.
+     * @param clientId The ID of the client document to check.
+     */
+    function isExistingClientOwner(clientId) {
+      return isClientOwner(clientId) && exists(/databases/$(database)/documents/clients/$(clientId));
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Rules
+    // -------------------------------------------------------------------------
+
+    /**
+     * @description Manages client records. Only the owner can read or modify a client.
+     *   Creating a client requires setting the `ownerId` to the current user.
+     *   Listing all clients is disabled to protect privacy.
+     * @path /clients/{clientId}
+     * @allow (create) An authenticated user creates a new client document for themselves.
+     * @deny (list) Any user, authenticated or not, attempts to list all clients.
+     * @principle Enforces document ownership and prevents enumeration of all clients.
+     */
+    match /clients/{clientId} {
+      allow get: if isClientOwner(clientId);
+      allow list: if false;
+      allow create: if isSignedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isExistingClientOwner(clientId) && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if isExistingClientOwner(clientId);
+    }
+
+    /**
+     * @description Manages legal cases, which are nested under a client. Access is
+     *   inherited from the parent client's ownership.
+     * @path /clients/{clientId}/cases/{caseId}
+     * @allow (get, list) The owner of the parent client reads a case or lists all cases for that client.
+     * @deny (create) A user tries to create a case for a client they do not own.
+     * @principle Restricts access to a user's own data tree via parent document checks.
+     */
+    match /clients/{clientId}/cases/{caseId} {
+      allow get: if isClientOwner(clientId);
+      allow list: if isClientOwner(clientId);
+      allow create: if isClientOwner(clientId) && request.resource.data.clientId == clientId;
+      allow update: if isClientOwner(clientId) && resource != null && request.resource.data.clientId == resource.data.clientId;
+      allow delete: if isClientOwner(clientId) && resource != null;
+    }
+
+    /**
+     * @description Manages evidence files associated with a specific case. Access is
+     *   inherited from the grandparent client's ownership.
+     * @path /clients/{clientId}/cases/{caseId}/evidence/{evidenceId}
+     * @allow (create) The client owner adds a new piece of evidence to one of their cases.
+     * @deny (get) A user attempts to read evidence for a case belonging to another user.
+     * @principle Enforces deep, inherited ownership from the root of the data hierarchy.
+     */
+    match /clients/{clientId}/cases/{caseId}/evidence/{evidenceId} {
+      allow get: if isClientOwner(clientId);
+      allow list: if isClientOwner(clientId);
+      allow create: if isClientOwner(clientId) && request.resource.data.caseId == caseId;
+      allow update: if isClientOwner(clientId) && resource != null && request.resource.data.caseId == resource.data.caseId;
+      allow delete: if isClientOwner(clientId) && resource != null;
+    }
+
+    /**
+     * @description Manages billing records associated with a specific case. Access is
+     *   inherited from the grandparent client's ownership.
+     * @path /clients/{clientId}/cases/{caseId}/billing/{billingId}
+     * @allow (update) The client owner updates the billing status for one of their cases.
+     * @deny (delete) A user attempts to delete a billing record for a case they do not own.
+     * @principle Enforces deep, inherited ownership from the root of the data hierarchy.
+     */
+    match /clients/{clientId}/cases/{caseId}/billing/{billingId} {
+      allow get: if isClientOwner(clientId);
+      allow list: if isClientOwner(clientId);
+      allow create: if isClientOwner(clientId) && request.resource.data.caseId == caseId;
+      allow update: if isClientOwner(clientId) && resource != null && request.resource.data.caseId == resource.data.caseId;
+      allow delete: if isClientOwner(clientId) && resource != null;
+    }
+  }
+}

@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "Case": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Case",
+      "type": "object",
+      "description": "Represents a legal case managed by the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Case entity."
+        },
+        "clientAlias": {
+          "type": "string",
+          "description": "The alias or pseudonym used for the client in the case."
+        },
+        "offense": {
+          "type": "string",
+          "description": "Description of the offense or charges related to the case."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the case (e.g., Open, Closed, In Progress)."
+        },
+        "clientId": {
+          "type": "string",
+          "description": "Reference to Client. (Relationship: Client 1:N Case)"
+        },
+        "evidenceIds": {
+          "type": "array",
+          "description": "References to Evidence. (Relationship: Case 1:N Evidence)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "billingId": {
+          "type": "string",
+          "description": "Reference to Billing. (Relationship: Billing 1:1 Case)"
+        }
+      },
+      "required": [
+        "id",
+        "clientAlias",
+        "offense",
+        "status",
+        "clientId"
+      ]
+    },
+    "Client": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Client",
+      "type": "object",
+      "description": "Represents a client managed by the application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Client entity."
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the client."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the client."
+        },
+        "email": {
+          "type": "string",
+          "description": "The email address of the client.",
+          "format": "email"
+        },
+        "phone": {
+          "type": "string",
+          "description": "The phone number of the client."
+        }
+      },
+      "required": [
+        "id",
+        "firstName",
+        "lastName",
+        "email"
+      ]
+    },
+    "Evidence": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Evidence",
+      "type": "object",
+      "description": "Represents evidence related to a case.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Evidence entity."
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Reference to Case. (Relationship: Case 1:N Evidence)"
+        },
+        "description": {
+          "type": "string",
+          "description": "A description of the evidence."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL or path to the evidence file.",
+          "format": "uri"
+        },
+        "dateAdded": {
+          "type": "string",
+          "description": "Date and time when the evidence was added to the system.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "caseId",
+        "description",
+        "url"
+      ]
+    },
+    "Billing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Billing",
+      "type": "object",
+      "description": "Represents billing information for a case.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Billing entity."
+        },
+        "caseId": {
+          "type": "string",
+          "description": "Reference to Case. (Relationship: Billing 1:1 Case)"
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "The hourly billing rate for the case."
+        },
+        "billableHours": {
+          "type": "number",
+          "description": "The number of billable hours for the case."
+        },
+        "totalAmount": {
+          "type": "number",
+          "description": "The total amount due for the case."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "The payment status of the bill (e.g., Paid, Unpaid, Overdue)."
+        },
+        "invoiceDate": {
+          "type": "string",
+          "description": "Date when the invoice was generated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "caseId",
+        "hourlyRate",
+        "billableHours",
+        "totalAmount",
+        "paymentStatus"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/clients/{clientId}",
+        "definition": {
+          "entityName": "Client",
+          "schema": {
+            "$ref": "#/backend/entities/Client"
+          },
+          "description": "Stores client information. Root-level collection for easy access and management.",
+          "params": [
+            {
+              "name": "clientId",
+              "description": "The unique identifier for the client."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/clients/{clientId}/cases/{caseId}",
+        "definition": {
+          "entityName": "Case",
+          "schema": {
+            "$ref": "#/backend/entities/Case"
+          },
+          "description": "Stores case information associated with a client. Nested under /clients/{clientId} to represent the 1:N relationship.",
+          "params": [
+            {
+              "name": "clientId",
+              "description": "The unique identifier for the client."
+            },
+            {
+              "name": "caseId",
+              "description": "The unique identifier for the case."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/clients/{clientId}/cases/{caseId}/evidence/{evidenceId}",
+        "definition": {
+          "entityName": "Evidence",
+          "schema": {
+            "$ref": "#/backend/entities/Evidence"
+          },
+          "description": "Stores evidence associated with a case. Nested under /clients/{clientId}/cases/{caseId} to represent the 1:N relationship.",
+          "params": [
+            {
+              "name": "clientId",
+              "description": "The unique identifier for the client."
+            },
+            {
+              "name": "caseId",
+              "description": "The unique identifier for the case."
+            },
+            {
+              "name": "evidenceId",
+              "description": "The unique identifier for the evidence."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/clients/{clientId}/cases/{caseId}/billing/{billingId}",
+        "definition": {
+          "entityName": "Billing",
+          "schema": {
+            "$ref": "#/backend/entities/Billing"
+          },
+          "description": "Stores billing information associated with a case. Nested under /clients/{clientId}/cases/{caseId} for direct access.",
+          "params": [
+            {
+              "name": "clientId",
+              "description": "The unique identifier for the client."
+            },
+            {
+              "name": "caseId",
+              "description": "The unique identifier for the case."
+            },
+            {
+              "name": "billingId",
+              "description": "The unique identifier for the billing."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to follow best practices for security, scalability, and debuggability, prioritizing Authorization Independence and Structural Segregation.\n\nCases, Clients, Evidence, and Billing information are stored in separate collections to maintain a homogeneous security posture (Structural Segregation). To ensure Authorization Independence (avoiding `get()` calls in security rules), access control data is denormalized where necessary.\n\nClients are stored at the top level in `/clients/{clientId}`. Cases are nested under the Client as `/clients/{clientId}/cases/{caseId}` to represent the 1:N relationship. This structure allows for simple ownership-based security rules. Since evidence is associated with cases and owned by users (via the client-case relationship), evidence is structured as `/clients/{clientId}/cases/{caseId}/evidence/{evidenceId}`. Billing is kept separate for clarity and is located as `/clients/{clientId}/cases/{caseId}/billing/{billingId}`.\n\nThis design avoids the need for complex rules or filters and allows for efficient data retrieval and management, especially when listing cases or evidence associated with a specific client."
+  }
+}
