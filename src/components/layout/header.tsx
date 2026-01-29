@@ -14,16 +14,21 @@ import {
 import { Input } from '@/components/ui/input';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Bell, Search } from 'lucide-react';
+import { useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 export function Header() {
   const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar');
   const router = useRouter();
+  const auth = useAuth();
 
-  const handleLogout = () => {
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('userRole');
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push('/');
+    } catch (error) {
+      console.error("Error signing out: ", error);
     }
-    router.push('/');
   };
 
   return (

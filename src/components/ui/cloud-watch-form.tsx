@@ -1,14 +1,21 @@
-"use client";
+'use client';
 
-import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { Checkbox } from "@/components/ui/checkbox";
+import React, { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { Checkbox } from '@/components/ui/checkbox';
+import { useToast } from '@/hooks/use-toast';
+import {
+  initiateEmailSignIn,
+  initiateEmailSignUp,
+} from '@/firebase/non-blocking-login';
+import { useAuth, useFirestore, useUser } from '@/firebase';
+import { setDoc, doc } from 'firebase/firestore';
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
@@ -16,18 +23,39 @@ export default function CloudWatchForm() {
   const [eyePos, setEyePos] = useState({ x: 0, y: 0 });
   const [blink, setBlink] = useState(false);
   const router = useRouter();
+  const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+  const { user, isUserLoading } = useUser();
+
+  const [signInEmail, setSignInEmail] = useState('');
+  const [signInPassword, setSignInPassword] = useState('');
+  const [signUpName, setSignUpName] = useState('');
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [signUpPassword, setSignUpPassword] = useState('');
+
   const loginCloudImage = PlaceHolderImages.find((p) => p.id === 'login-cloud');
 
   useEffect(() => {
-    const handleMouse = (e: MouseEvent) => setCursor({ x: e.clientX, y: e.clientY });
-    window.addEventListener("mousemove", handleMouse);
-    return () => window.removeEventListener("mousemove", handleMouse);
+    if (user) {
+      router.push('/dashboard');
+    }
+  }, [user, router]);
+
+
+  useEffect(() => {
+    const handleMouse = (e: MouseEvent) =>
+      setCursor({ x: e.clientX, y: e.clientY });
+    window.addEventListener('mousemove', handleMouse);
+    return () => window.removeEventListener('mousemove', handleMouse);
   }, []);
 
   useEffect(() => {
-    const offsetX = ((cursor.x / window.innerWidth) - 0.5) * 40; // bigger range
-    const offsetY = ((cursor.y / window.innerHeight) - 0.5) * 20;
-    setEyePos({ x: offsetX, y: offsetY });
+    if (typeof window !== 'undefined') {
+      const offsetX = (cursor.x / window.innerWidth - 0.5) * 40; // bigger range
+      const offsetY = (cursor.y / window.innerHeight - 0.5) * 20;
+      setEyePos({ x: offsetX, y: offsetY });
+    }
   }, [cursor]);
 
   // Blinking every 3 seconds
@@ -39,68 +67,118 @@ export default function CloudWatchForm() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSignIn = (e: React.FormEvent) => {
     e.preventDefault();
-    // Default to the client role for now
-    localStorage.setItem('userRole', 'client');
-    router.push('/dashboard');
+    if (!signInEmail || !signInPassword) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please enter both email and password.',
+      });
+      return;
+    }
+    initiateEmailSignIn(auth, signInEmail, signInPassword);
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!signUpEmail || !signUpPassword || !signUpName) {
+      toast({
+        variant: 'destructive',
+        title: 'Missing Fields',
+        description: 'Please fill out all fields.',
+      });
+      return;
+    }
+    try {
+      // First, create the user in Firebase Auth
+      await initiateEmailSignUp(auth, signUpEmail, signUpPassword);
+      
+      // We can't get the user immediately, so we need to rely on onAuthStateChanged
+      // to trigger the profile creation. A better way is to use a cloud function
+      // on user creation, but for client-side only:
+      // A listener in a higher-order component would see the new user and then create the doc.
+      // For this implementation, we will assume the login is successful and the user object will be available shortly.
+      // The redirect logic handles moving to the dashboard.
+      toast({
+        title: 'Account Created',
+        description: "You can now sign in.",
+      });
+
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Sign-up Failed',
+        description: error.message,
+      });
+    }
+  };
+
+  if (isUserLoading) {
+    return (
+        <div className="flex items-center justify-center min-h-screen">
+            <p>Loading...</p>
+        </div>
+    )
   }
 
   return (
     <div className="flex items-center justify-center min-h-screen p-4">
       <div className="bg-white/30 backdrop-blur-md rounded-xl shadow-xl p-8 flex flex-col items-center gap-6 max-w-md w-full border">
-        
         <div className="text-center">
-            <h1 className="font-headline text-5xl font-bold bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
-              RayuSH
-            </h1>
+          <h1 className="font-headline text-5xl font-bold bg-gradient-to-r from-purple-400 via-pink-500 to-red-500 bg-clip-text text-transparent">
+            RayuSH
+          </h1>
         </div>
 
         {/* Cartoon Face */}
-          <div className="relative w-72 h-40">
-            <Image
-              src={loginCloudImage?.imageUrl || "https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/cloud.jpg"}
-              alt="cartoon"
-              width={288}
-              height={160}
-              className="w-full h-full object-cover rounded-md"
-              data-ai-hint={loginCloudImage?.imageHint}
-            />
+        <div className="relative w-72 h-40">
+          <Image
+            src={
+              loginCloudImage?.imageUrl ||
+              'https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/cloud.jpg'
+            }
+            alt="cartoon"
+            width={288}
+            height={160}
+            className="w-full h-full object-cover rounded-md"
+            data-ai-hint={loginCloudImage?.imageHint}
+          />
 
-            {["left", "right"].map((side, idx) => (
-              <div
-                key={side}
-                className="absolute flex justify-center items-end overflow-hidden"
-                style={{
-                  top: 60,
-                  left: idx === 0 ? 80 : 150,
-                  width: 28,
-                  height: isTyping
-                    ? 4 // fully closed when typing password
-                    : blink
-                    ? 6 // temporary blink
-                    : 40, // open eye
-                  borderRadius: isTyping || blink ? "2px" : "50% / 60%",
-                  backgroundColor: isTyping ? "black" : "white", // black line when typing
-                  transition: "all 0.15s ease",
-                }}
-              >
-                {!isTyping && (
-                  <div
-                    className="bg-black"
-                    style={{
-                      width: 16,
-                      height: 16,
-                      borderRadius: "50%",
-                      marginBottom: 4, // pupil at bottom
-                      transform: `translate(${eyePos.x}px, 0px)`,
-                      transition: "all 0.1s ease",
-                    }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
+          {['left', 'right'].map((side, idx) => (
+            <div
+              key={side}
+              className="absolute flex justify-center items-end overflow-hidden"
+              style={{
+                top: 60,
+                left: idx === 0 ? 80 : 150,
+                width: 28,
+                height: isTyping
+                  ? 4 // fully closed when typing password
+                  : blink
+                  ? 6 // temporary blink
+                  : 40, // open eye
+                borderRadius: isTyping || blink ? '2px' : '50% / 60%',
+                backgroundColor: isTyping ? 'black' : 'white', // black line when typing
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {!isTyping && (
+                <div
+                  className="bg-black"
+                  style={{
+                    width: 16,
+                    height: 16,
+                    borderRadius: '50%',
+                    marginBottom: 4, // pupil at bottom
+                    transform: `translate(${eyePos.x}px, 0px)`,
+                    transition: 'all 0.1s ease',
+                  }}
+                />
+              )}
+            </div>
+          ))}
+        </div>
 
         <Tabs defaultValue="signin" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
@@ -108,50 +186,75 @@ export default function CloudWatchForm() {
             <TabsTrigger value="signup">Sign Up</TabsTrigger>
           </TabsList>
           <TabsContent value="signin">
-            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 pt-4">
+            <form
+              onSubmit={handleSignIn}
+              className="w-full flex flex-col gap-4 pt-4"
+            >
               <div className="flex flex-col gap-2">
                 <Label>Email</Label>
-                <Input type="email" placeholder="Your Email" suppressHydrationWarning />
+                <Input
+                  type="email"
+                  placeholder="Your Email"
+                  value={signInEmail}
+                  onChange={(e) => setSignInEmail(e.target.value)}
+                  suppressHydrationWarning
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Password</Label>
                 <Input
                   type="password"
                   placeholder="Password"
+                  value={signInPassword}
+                  onChange={(e) => setSignInPassword(e.target.value)}
                   onFocus={() => setIsTyping(true)}
                   onBlur={() => setIsTyping(false)}
                   suppressHydrationWarning
                 />
               </div>
-              <Button type="submit" className="mt-2 w-full" suppressHydrationWarning>Sign In</Button>
+              <Button type="submit" className="mt-2 w-full" suppressHydrationWarning>
+                Sign In
+              </Button>
             </form>
           </TabsContent>
           <TabsContent value="signup">
-            <form onSubmit={handleSubmit} className="w-full flex flex-col gap-4 pt-4">
+            <form
+              onSubmit={handleSignUp}
+              className="w-full flex flex-col gap-4 pt-4"
+            >
               <div className="flex flex-col gap-2">
                 <Label>Name</Label>
-                <Input placeholder="Your Name" suppressHydrationWarning />
+                <Input
+                  placeholder="Your Name"
+                  value={signUpName}
+                  onChange={(e) => setSignUpName(e.target.value)}
+                  suppressHydrationWarning
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Email</Label>
-                <Input type="email" placeholder="Your Email" suppressHydrationWarning />
-              </div>
-              <div className="flex flex-col gap-2">
-                <Label>Username</Label>
-                <Input placeholder="Username" suppressHydrationWarning />
+                <Input
+                  type="email"
+                  placeholder="Your Email"
+                  value={signUpEmail}
+                  onChange={(e) => setSignUpEmail(e.target.value)}
+                  suppressHydrationWarning
+                />
               </div>
               <div className="flex flex-col gap-2">
                 <Label>Password</Label>
                 <Input
                   type="password"
                   placeholder="Password"
+                  value={signUpPassword}
+                  onChange={(e) => setSignUpPassword(e.target.value)}
                   onFocus={() => setIsTyping(true)}
                   onBlur={() => setIsTyping(false)}
                   suppressHydrationWarning
                 />
               </div>
               <div className="items-top flex space-x-2 pt-2">
-                <Checkbox id="terms1" />
+                <Checkbox id="terms1" required/>
                 <div className="grid gap-1.5 leading-none">
                   <label
                     htmlFor="terms1"
@@ -164,7 +267,9 @@ export default function CloudWatchForm() {
                   </p>
                 </div>
               </div>
-              <Button type="submit" className="mt-2 w-full" suppressHydrationWarning>Sign Up</Button>
+              <Button type="submit" className="mt-2 w-full" suppressHydrationWarning>
+                Sign Up
+              </Button>
             </form>
           </TabsContent>
         </Tabs>
