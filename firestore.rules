@@ -14,9 +14,9 @@ service cloud.firestore {
      * - Strict Ownership via 'ownerId': Access to any document is granted only if the
      *   requesting user's UID matches the 'ownerId' field in that document. This is
      *   enforced on reads, writes, and deletes.
-     * - No Global Listing: Listing all clients or cases in the database is disallowed
-     *   to prevent data leakage between users. Users can only fetch documents they own
-     *   via secure queries (e.g., `where('ownerId', '==', auth.uid)`).
+     * - Query Security: All list queries are implicitly secured by the 'read' rule.
+     *   A query will only succeed if it exclusively requests documents the user owns
+     *   (e.g., by using `where('ownerId', '==', auth.uid)`).
      * - Relational Integrity: Rules ensure that when creating or updating documents,
      *   the `ownerId` is correctly set and cannot be changed after creation.
      */
@@ -64,8 +64,6 @@ service cloud.firestore {
       allow read, delete: if isOwner(resource);
       allow create: if isCreatingForSelf();
       allow update: if isOwner(resource) && ownerIdIsUnchanged();
-      // Disable list queries unless they are filtered by ownerId
-      allow list: if isSignedIn() && request.query.get("ownerId") == request.auth.uid;
     }
 
     /**
@@ -76,8 +74,6 @@ service cloud.firestore {
       allow read, delete: if isOwner(resource);
       allow create: if isCreatingForSelf();
       allow update: if isOwner(resource) && ownerIdIsUnchanged();
-      // Disable list queries unless they are filtered by ownerId
-      allow list: if isSignedIn() && request.query.get("ownerId") == request.auth.uid;
 
       // Rules for subcollections of a case
       match /{subcollection}/{docId} {
