@@ -1,3 +1,5 @@
+'use client';
+
 import { AppShell } from '@/components/shared/app-shell';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { RecentCasesTable } from '@/components/dashboard/recent-cases-table';
