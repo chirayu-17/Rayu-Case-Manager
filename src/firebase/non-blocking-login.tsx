@@ -22,6 +22,8 @@ const getAuthErrorMessage = (error: FirebaseError): string => {
             return 'The password is too weak. Please use a stronger password (at least 6 characters).';
         case 'auth/invalid-email':
             return 'The email address is not valid.';
+        case 'auth/unauthorized-domain':
+            return 'This domain is not authorized for sign-in. Please add it to your Firebase project\'s authorized domains.';
         default:
             return error.message || 'An unexpected error occurred. Please try again.';
     }

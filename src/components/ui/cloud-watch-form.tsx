@@ -283,6 +283,24 @@ export default function CloudWatchForm() {
                 Sign Up
               </Button>
             </form>
+            <div className="flex items-center gap-4 my-6 text-xs text-muted-foreground uppercase">
+                <div className="flex-1 border-t"></div>
+                Or continue with
+                <div className="flex-1 border-t"></div>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+                <Button variant="outline" onClick={handleGoogleSignIn} suppressHydrationWarning>
+                    <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4">
+                        <title>Google</title>
+                        <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.08-2.58 2.26-4.8 2.26-5.72 0-10.32-4.6-10.32-10.32s4.6-10.32 10.32-10.32c3.3 0 5.39 1.28 6.62 2.44l2.52-2.44C20.24.28 17.08 0 12.48 0 5.6 0 0 5.6 0 12.48s5.6 12.48 12.48 12.48c6.96 0 11.92-4.8 11.92-12.16 0-.84-.08-1.52-.2-2.24Z" fill="currentColor"/>
+                    </svg>
+                    Google
+                </Button>
+                <Button variant="outline" onClick={handlePhoneSignIn} suppressHydrationWarning>
+                    <Phone className="mr-2 h-4 w-4" />
+                    Phone
+                </Button>
+            </div>
           </TabsContent>
         </Tabs>
       </div>
