@@ -4,7 +4,11 @@ import { AppShell } from '@/components/shared/app-shell';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Briefcase, CalendarClock, ListTodo, Users } from 'lucide-react';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { RecentCasesTable } from '@/components/dashboard/recent-cases-table';
+import { useMemo } from 'react';
+import { addDays, isWithinInterval } from 'date-fns';
+import { Case } from '@/lib/mock-data';
 
 export default function DashboardPage() {
   const { user } = useUser();
@@ -16,12 +20,35 @@ export default function DashboardPage() {
   }, [firestore, user]);
   const { data: clients, isLoading: isLoadingClients } = useCollection(clientsQuery);
 
-  // NOTE: We will add cases back once that feature is fully implemented.
   const casesQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(firestore, 'cases'), where('ownerId', '==', user.uid));
   }, [firestore, user]);
-  const { data: cases, isLoading: isLoadingCases } = useCollection(casesQuery);
+  const { data: cases, isLoading: isLoadingCases } = useCollection<Case>(casesQuery);
+  
+  const recentCasesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+      collection(firestore, 'cases'), 
+      where('ownerId', '==', user.uid),
+      orderBy('createdAt', 'desc'),
+      limit(5)
+    );
+  }, [firestore, user]);
+  const { data: recentCases, isLoading: isLoadingRecentCases } = useCollection<Case>(recentCasesQuery);
+
+  const { upcomingHearingsCount } = useMemo(() => {
+    if (!cases) return { upcomingHearingsCount: '...' };
+    const now = new Date();
+    const sevenDaysFromNow = addDays(now, 7);
+    const count = cases.filter(c => {
+      if (!c.nextHearingDate) return false;
+      const hearingDate = c.nextHearingDate.toDate();
+      return isWithinInterval(hearingDate, { start: now, end: sevenDaysFromNow });
+    }).length;
+    return { upcomingHearingsCount: count };
+  }, [cases]);
+
 
   const totalClients = isLoadingClients ? '...' : clients?.length ?? 0;
   const totalCases = isLoadingCases ? '...' : cases?.length ?? 0;
@@ -42,20 +69,18 @@ export default function DashboardPage() {
             title="Total Active Cases"
             value={totalCases}
             icon={Briefcase}
-            trend={isLoadingCases ? 'Loading...' : `You have ${totalCases} cases`}
+            trend={isLoadingCases ? 'Loading...' : `You have ${totalCases} active cases`}
           />
           <StatCard 
-            title="Upcoming Hearings"
-            value="0"
+            title="Upcoming Hearings (7 days)"
+            value={isLoadingCases ? '...' : upcomingHearingsCount}
             icon={CalendarClock}
-            trend="Feature coming soon"
+            trend={isLoadingCases ? 'Loading...' : `${upcomingHearingsCount} hearings scheduled`}
           />
         </div>
 
         <div>
-          <p className="text-center text-muted-foreground p-8">
-            The recent cases table will be re-enabled here once the "My Cases" feature is complete.
-          </p>
+          <RecentCasesTable cases={recentCases} isLoading={isLoadingRecentCases} />
         </div>
       </div>
     </AppShell>

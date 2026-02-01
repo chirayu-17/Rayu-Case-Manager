@@ -26,6 +26,7 @@ import { MoreHorizontal } from 'lucide-react';
 import { Case } from '@/lib/mock-data';
 import { StatusBadge } from '@/components/cases/status-badge';
 import { Skeleton } from '../ui/skeleton';
+import { format } from 'date-fns';
 
 interface RecentCasesTableProps {
     cases: Case[] | null;
@@ -37,7 +38,7 @@ export function RecentCasesTable({ cases, isLoading }: RecentCasesTableProps) {
     <Card>
       <CardHeader>
         <CardTitle>Recent Cases</CardTitle>
-        <CardDescription>An overview of your most recent cases.</CardDescription>
+        <CardDescription>An overview of your 5 most recently created cases.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -67,7 +68,7 @@ export function RecentCasesTable({ cases, isLoading }: RecentCasesTableProps) {
                     </TableCell>
                     <TableCell>
                     {caseItem.nextHearingDate
-                        ? new Date(caseItem.nextHearingDate.toDate()).toLocaleDateString()
+                        ? format(caseItem.nextHearingDate.toDate(), 'PP')
                         : 'N/A'}
                     </TableCell>
                     <TableCell className="text-right">

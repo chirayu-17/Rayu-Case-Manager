@@ -1,26 +1,117 @@
 'use client';
 
+import { useState } from 'react';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
+import { collection, query, where, orderBy } from 'firebase/firestore';
+import { AddCaseDialog } from '@/components/cases/add-case-dialog';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Case } from '@/lib/mock-data';
+import { StatusBadge } from '@/components/cases/status-badge';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { format } from 'date-fns';
 
 export default function CasesPage() {
+  const [isAddCaseOpen, setIsAddCaseOpen] = useState(false);
+  const { user, isUserLoading } = useUser();
+  const firestore = useFirestore();
+
+  const casesQuery = useMemoFirebase(() => {
+    if (!user) return null;
+    return query(
+        collection(firestore, 'cases'), 
+        where('ownerId', '==', user.uid),
+        orderBy('createdAt', 'desc')
+    );
+  }, [firestore, user]);
+
+  const { data: cases, isLoading } = useCollection<Case>(casesQuery);
+
   return (
     <AppShell>
-      <Card className="bg-white">
-        <CardHeader>
-          <CardTitle>Case Files</CardTitle>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>My Cases</CardTitle>
+          <Button onClick={() => setIsAddCaseOpen(true)} suppressHydrationWarning>
+            <PlusCircle className="mr-2 h-4 w-4" />
+            New Case
+          </Button>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-12">
-            <p className="text-muted-foreground">
-              Case management is temporarily unavailable.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              This feature will be re-enabled once Firestore is configured.
-            </p>
-          </div>
+          {isLoading || isUserLoading ? (
+            <div className="space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : cases && cases.length > 0 ? (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Client Alias</TableHead>
+                  <TableHead>Offense</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Next Hearing</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {cases.map((caseItem) => (
+                  <TableRow key={caseItem.id}>
+                    <TableCell className="font-medium">{caseItem.clientAlias}</TableCell>
+                    <TableCell className="max-w-xs truncate">{caseItem.offense}</TableCell>
+                    <TableCell>
+                      <StatusBadge status={caseItem.status} />
+                    </TableCell>
+                    <TableCell>
+                      {caseItem.nextHearingDate
+                        ? format(caseItem.nextHearingDate.toDate(), 'PP')
+                        : 'N/A'}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem>View Details</DropdownMenuItem>
+                          <DropdownMenuItem>Edit Case</DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          ) : (
+            <div className="text-center py-12">
+              <h3 className="text-xl font-semibold">No cases yet</h3>
+              <p className="text-muted-foreground mt-2">
+                Click "New Case" to open your first case file.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
+      <AddCaseDialog open={isAddCaseOpen} onOpenChange={setIsAddCaseOpen} />
     </AppShell>
   );
 }
