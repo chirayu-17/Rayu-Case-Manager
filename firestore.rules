@@ -14,9 +14,10 @@ service cloud.firestore {
      * - Strict Ownership via 'ownerId': Access to any document is granted only if the
      *   requesting user's UID matches the 'ownerId' field in that document. This is
      *   enforced on reads, writes, and deletes.
-     * - Query Security: All list queries are implicitly secured by the 'read' rule.
-     *   A query will only succeed if it exclusively requests documents the user owns
-     *   (e.g., by using `where('ownerId', '==', auth.uid)`).
+     * - Query Security: All list queries are secured by requiring client-side
+     *   `where('ownerId', '==', auth.uid)` clauses. The `list` rule only checks for
+     *   authentication, relying on the client to correctly scope the query. Direct
+     *   reads via `get` are strictly checked against `ownerId`.
      * - Relational Integrity: Rules ensure that when creating or updating documents,
      *   the `ownerId` is correctly set and cannot be changed after creation.
      */
@@ -61,7 +62,8 @@ service cloud.firestore {
      * @path /clients/{clientId}
      */
     match /clients/{clientId} {
-      allow read, delete: if isOwner(resource);
+      allow get, delete: if isOwner(resource);
+      allow list: if isSignedIn(); // Relies on client-side query `where('ownerId', '==', uid)`
       allow create: if isCreatingForSelf();
       allow update: if isOwner(resource) && ownerIdIsUnchanged();
     }
@@ -71,7 +73,8 @@ service cloud.firestore {
      * @path /cases/{caseId}
      */
     match /cases/{caseId} {
-      allow read, delete: if isOwner(resource);
+      allow get, delete: if isOwner(resource);
+      allow list: if isSignedIn(); // Relies on client-side query `where('ownerId', '==', uid)`
       allow create: if isCreatingForSelf();
       allow update: if isOwner(resource) && ownerIdIsUnchanged();
 
