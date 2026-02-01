@@ -1,5 +1,6 @@
 'use client';
 
+import * as React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,7 @@ const caseSchema = z.object({
   clientId: z.string().min(1, 'A client must be selected'),
   offense: z.string().min(3, 'Offense description is required'),
   nextHearingDate: z.date().optional(),
+  nextHearingTime: z.string().optional(),
 });
 
 type AddCaseDialogProps = {
@@ -60,8 +62,15 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
       clientId: '',
       offense: '',
       nextHearingDate: undefined,
+      nextHearingTime: '',
     },
   });
+
+  React.useEffect(() => {
+    if (!open) {
+      form.reset();
+    }
+  }, [open, form]);
 
   async function onSubmit(values: z.infer<typeof caseSchema>) {
     if (!user || !clients) {
@@ -82,14 +91,27 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
         return;
     }
 
+    let combinedDateTime: Date | null = null;
+    if (values.nextHearingDate) {
+        combinedDateTime = new Date(values.nextHearingDate);
+        combinedDateTime.setHours(0, 0, 0, 0); // Reset time part first
+
+        if (values.nextHearingTime) {
+            const [hours, minutes] = values.nextHearingTime.split(':').map(Number);
+            if (!isNaN(hours) && !isNaN(minutes)) {
+                combinedDateTime.setHours(hours, minutes);
+            }
+        }
+    }
+
     const caseData = {
       clientId: values.clientId,
       clientAlias: `${selectedClient.firstName} ${selectedClient.lastName.charAt(0)}.`,
       offense: values.offense,
-      status: CaseStatus.Open,
+      status: combinedDateTime ? CaseStatus.HearingScheduled : CaseStatus.Open,
       ownerId: user.uid,
       createdAt: serverTimestamp(),
-      nextHearingDate: values.nextHearingDate ? Timestamp.fromDate(values.nextHearingDate) : null,
+      nextHearingDate: combinedDateTime ? Timestamp.fromDate(combinedDateTime) : null,
     };
 
     const casesCollection = collection(firestore, 'cases');
@@ -122,7 +144,7 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Client</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoadingClients}>
+                  <Select onValueChange={field.onChange} value={field.value} disabled={isLoadingClients}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder={isLoadingClients ? "Loading clients..." : "Select a client"} />
@@ -153,17 +175,37 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
                 </FormItem>
               )}
             />
-            <FormField
-              control={form.control}
-              name="nextHearingDate"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>Next Hearing Date (Optional)</FormLabel>
-                  <DatePicker date={field.value} setDate={field.onChange} />
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="nextHearingDate"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Hearing Date (Optional)</FormLabel>
+                    <DatePicker date={field.value} setDate={field.onChange} />
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="nextHearingTime"
+                render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                    <FormLabel>Hearing Time</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="time"
+                        {...field}
+                        value={field.value ?? ''}
+                        disabled={!form.watch('nextHearingDate')}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => onOpenChange(false)} disabled={isSubmitting}>
                 Cancel

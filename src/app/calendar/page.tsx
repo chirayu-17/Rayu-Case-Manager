@@ -37,6 +37,13 @@ export default function CalendarPage() {
             ? cases.filter(c => c.nextHearingDate && isSameDay(c.nextHearingDate.toDate(), selectedDate))
             : [];
             
+        // Sort selected cases by time
+        selected.sort((a, b) => {
+            const timeA = a.nextHearingDate?.toDate().getTime() || 0;
+            const timeB = b.nextHearingDate?.toDate().getTime() || 0;
+            return timeA - timeB;
+        });
+            
         return { hearingDates: dates, casesOnSelectedDay: selected };
     }, [cases, selectedDate]);
 
@@ -62,7 +69,7 @@ export default function CalendarPage() {
                         hearing: hearingDates,
                     }}
                     modifiersClassNames={{
-                        hearing: 'bg-primary/20 text-primary rounded-md',
+                        hearing: 'bg-primary/20 text-primary font-bold rounded-md',
                     }}
                 />
             )}
@@ -86,8 +93,17 @@ export default function CalendarPage() {
                     <div className="space-y-4">
                        {casesOnSelectedDay.map(caseItem => (
                             <div key={caseItem.id} className="p-3 bg-muted/50 rounded-lg">
-                                <p className="font-semibold text-sm">{caseItem.clientAlias}</p>
-                                <p className="text-xs text-muted-foreground truncate">{caseItem.offense}</p>
+                                <div className="flex justify-between items-start gap-2">
+                                    <div>
+                                        <p className="font-semibold text-sm">{caseItem.clientAlias}</p>
+                                        <p className="text-xs text-muted-foreground truncate max-w-40">{caseItem.offense}</p>
+                                    </div>
+                                    {caseItem.nextHearingDate && (
+                                        <p className="text-xs shrink-0 font-mono text-muted-foreground">
+                                            {format(caseItem.nextHearingDate.toDate(), 'p')}
+                                        </p>
+                                    )}
+                                </div>
                                 <div className="mt-2">
                                     <StatusBadge status={caseItem.status} />
                                 </div>
