@@ -5,6 +5,8 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   FirebaseError,
+  GoogleAuthProvider,
+  signInWithPopup,
 } from 'firebase/auth';
 import { toast } from '@/hooks/use-toast';
 
@@ -62,4 +64,17 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
     });
   });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
+}
+
+/** Initiate Google sign-in (non-blocking). */
+export function initiateGoogleSignIn(authInstance: Auth): void {
+  const provider = new GoogleAuthProvider();
+  // CRITICAL: Call signInWithPopup directly. Do NOT use 'await'.
+  signInWithPopup(authInstance, provider).catch((error: FirebaseError) => {
+    toast({
+      variant: 'destructive',
+      title: 'Sign-in Failed',
+      description: getAuthErrorMessage(error),
+    });
+  });
 }
