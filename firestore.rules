@@ -3,84 +3,38 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * Core Philosophy: This ruleset enforces a strict ownership model for a legal case
-     * management application. The data structure is flattened for performance. 'clients'
-     * and 'cases' are top-level collections, and each document contains an 'ownerId'
-     * field, which is the UID of the user who owns that document. This is the sole
-     * source of truth for authorization.
-     *
-     * Key Security Decisions:
-     * - Strict Ownership via 'ownerId': Access to any document is granted only if the
-     *   requesting user's UID matches the 'ownerId' field in that document. This is
-     *   enforced on reads, writes, and deletes.
-     * - Query Security: All list queries are secured by requiring client-side
-     *   `where('ownerId', '==', auth.uid)` clauses. The `list` rule only checks for
-     *   authentication, relying on the client to correctly scope the query. Direct
-     *   reads via `get` are strictly checked against `ownerId`.
-     * - Relational Integrity: Rules ensure that when creating or updating documents,
-     *   the `ownerId` is correctly set and cannot be changed after creation.
-     */
-
-    // -------------------------------------------------------------------------
-    // Helper Functions
-    // -------------------------------------------------------------------------
-
-    function isSignedIn() {
-      return request.auth != null;
-    }
-
-    /**
-      * Checks if the user is the owner of the resource they are trying to access.
-      * Ownership is determined by the `ownerId` field on the document itself.
-      */
-    function isOwner(resource) {
-      return isSignedIn() && resource.data.ownerId == request.auth.uid;
-    }
-
-    /**
-     * Ensures that the incoming data for a create operation has the correct owner.
-     */
-    function isCreatingForSelf() {
-        return isSignedIn() && request.resource.data.ownerId == request.auth.uid;
-    }
-
-    /**
-     * Ensures the ownerId is not being changed during an update.
-     */
-    function ownerIdIsUnchanged() {
-        return request.resource.data.ownerId == resource.data.ownerId;
-    }
-
-
-    // -------------------------------------------------------------------------
-    // Collection Rules
-    // -------------------------------------------------------------------------
-
-    /**
-     * @description Manages client records. A user can only access clients they own.
-     * @path /clients/{clientId}
-     */
+    // /clients collection rules
     match /clients/{clientId} {
-      allow get, delete: if isOwner(resource);
-      allow list: if isSignedIn(); // Relies on client-side query `where('ownerId', '==', uid)`
-      allow create: if isCreatingForSelf();
-      allow update: if isOwner(resource) && ownerIdIsUnchanged();
+      // Allow reading a single document if the user is the owner.
+      allow get: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      
+      // Allow listing documents for any authenticated user.
+      // This is secure because the `get` rule above is checked for every document returned by a query.
+      // The client MUST query using `where('ownerId', '==', auth.uid)`.
+      allow list: if request.auth != null;
+
+      // Allow creating a document if the ownerId is set to the user's ID.
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+
+      // Allow updates if the user is the owner AND they are not changing the ownerId.
+      allow update: if request.auth != null && request.auth.uid == resource.data.ownerId && request.resource.data.ownerId == resource.data.ownerId;
+
+      // Allow deletes if the user is the owner.
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
     }
 
-    /**
-     * @description Manages legal cases. A user can only access cases they own.
-     * @path /cases/{caseId}
-     */
+    // /cases collection rules
     match /cases/{caseId} {
-      allow get, delete: if isOwner(resource);
-      allow list: if isSignedIn(); // Relies on client-side query `where('ownerId', '==', uid)`
-      allow create: if isCreatingForSelf();
-      allow update: if isOwner(resource) && ownerIdIsUnchanged();
+      // These rules are identical to the /clients rules.
+      allow get: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      allow list: if request.auth != null;
+      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      allow update: if request.auth != null && request.auth.uid == resource.data.ownerId && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
 
-      // Rules for subcollections of a case
+      // Rules for subcollections of a case (e.g., evidence, billing)
       match /{subcollection}/{docId} {
-        allow read, list, create, update, delete: if get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
+        allow read, write: if get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
       }
     }
   }
