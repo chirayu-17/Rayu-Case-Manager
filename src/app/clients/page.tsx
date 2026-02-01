@@ -35,7 +35,7 @@ export default function ClientsPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Clients</CardTitle>
-          <Button onClick={() => setIsAddClientOpen(true)}>
+          <Button onClick={() => setIsAddClientOpen(true)} suppressHydrationWarning>
             <PlusCircle className="mr-2 h-4 w-4" />
             New Client
           </Button>
