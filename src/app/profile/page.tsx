@@ -29,11 +29,11 @@ export default function ProfilePage() {
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+      if (file.size > 200 * 1024) { // 200KB limit
         toast({
           variant: 'destructive',
           title: 'File too large',
-          description: 'Please select an image smaller than 2MB.',
+          description: 'Please select an image smaller than 200KB.',
         });
         return;
       }
