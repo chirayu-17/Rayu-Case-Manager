@@ -93,7 +93,7 @@ export default function ProfilePage() {
             <div className="flex flex-col items-center gap-6 sm:flex-row">
               <div className="relative">
                 <Avatar className="h-24 w-24">
-                  <AvatarImage src={currentPhotoURL ?? ''} />
+                  <AvatarImage src={currentPhotoURL || undefined} />
                   <AvatarFallback className="text-3xl">
                     {getInitials(user?.email)}
                   </AvatarFallback>

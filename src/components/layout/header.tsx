@@ -63,7 +63,7 @@ export function Header() {
           >
             <Avatar className="h-9 w-9">
               <AvatarImage
-                src={user?.photoURL ?? ''}
+                src={user?.photoURL || undefined}
                 alt={user?.displayName ?? 'User avatar'}
               />
               <AvatarFallback>{getInitials(user?.email)}</AvatarFallback>
