@@ -29,12 +29,16 @@ export default function ProfilePage() {
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 200 * 1024) { // 200KB limit
+      if (file.size > 100 * 1024) { // 100KB limit
         toast({
           variant: 'destructive',
           title: 'File too large',
-          description: 'Please select an image smaller than 200KB.',
+          description: 'Please select an image smaller than 100KB.',
         });
+        setNewAvatar(null);
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
         return;
       }
       const reader = new FileReader();
@@ -136,7 +140,12 @@ export default function ProfilePage() {
             {isUploading ? 'Saving...' : 'Save Changes'}
           </Button>
           {newAvatar && (
-            <Button variant="ghost" onClick={() => setNewAvatar(null)} className="ml-2">
+            <Button variant="ghost" onClick={() => {
+              setNewAvatar(null);
+              if (fileInputRef.current) {
+                fileInputRef.current.value = '';
+              }
+            }} className="ml-2">
               Cancel
             </Button>
           )}
