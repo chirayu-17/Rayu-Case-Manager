@@ -1,18 +1,146 @@
+'use client';
+
+import { useState, useRef, ChangeEvent } from 'react';
 import { AppShell } from '@/components/shared/app-shell';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { useAuth, useUser } from '@/firebase';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useToast } from '@/hooks/use-toast';
+import { updateProfile } from 'firebase/auth';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Camera } from 'lucide-react';
 
 export default function ProfilePage() {
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+  const { toast } = useToast();
+  const [newAvatar, setNewAvatar] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const getInitials = (email?: string | null) => {
+    if (!email) return 'U';
+    return email.charAt(0).toUpperCase();
+  };
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) { // 2MB limit
+        toast({
+          variant: 'destructive',
+          title: 'File too large',
+          description: 'Please select an image smaller than 2MB.',
+        });
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (loadEvent) => {
+        setNewAvatar(loadEvent.target?.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleUpdateProfile = async () => {
+    if (!auth.currentUser || !newAvatar) return;
+
+    setIsUploading(true);
+    try {
+      await updateProfile(auth.currentUser, {
+        photoURL: newAvatar,
+      });
+      toast({
+        title: 'Profile Updated',
+        description: 'Your profile picture has been successfully updated.',
+      });
+    } catch (error: any) {
+      toast({
+        variant: 'destructive',
+        title: 'Update Failed',
+        description: error.message || 'Could not update your profile picture.',
+      });
+    } finally {
+      setIsUploading(false);
+      setNewAvatar(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const currentPhotoURL = newAvatar || user?.photoURL;
+
   return (
     <AppShell>
-      <Card>
+      <Card className="max-w-2xl mx-auto">
         <CardHeader>
-          <CardTitle>Profile</CardTitle>
+          <CardTitle>Your Profile</CardTitle>
         </CardHeader>
-        <CardContent>
-          <p className="text-muted-foreground">
-            User profile information will be displayed here.
-          </p>
+        <CardContent className="space-y-6">
+          {isUserLoading ? (
+            <div className="flex items-center space-x-4">
+              <Skeleton className="h-24 w-24 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-4 w-[250px]" />
+                <Skeleton className="h-4 w-[200px]" />
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-center gap-6 sm:flex-row">
+              <div className="relative">
+                <Avatar className="h-24 w-24">
+                  <AvatarImage src={currentPhotoURL ?? ''} />
+                  <AvatarFallback className="text-3xl">
+                    {getInitials(user?.email)}
+                  </AvatarFallback>
+                </Avatar>
+                <Button 
+                  size="icon" 
+                  className="absolute bottom-0 right-0 rounded-full"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera className="h-4 w-4" />
+                  <span className="sr-only">Change picture</span>
+                </Button>
+              </div>
+
+              <div className="text-center sm:text-left">
+                <h2 className="text-2xl font-bold">{user?.displayName || 'User'}</h2>
+                <p className="text-muted-foreground">{user?.email}</p>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <Label htmlFor="picture">Change Profile Picture</Label>
+            <Input 
+              id="picture" 
+              type="file" 
+              accept="image/png, image/jpeg, image/gif"
+              onChange={handleFileChange}
+              ref={fileInputRef}
+              className="hidden"
+            />
+            {newAvatar && (
+                <p className="text-sm text-muted-foreground">New profile picture selected. Click 'Save Changes' to apply.</p>
+            )}
+          </div>
+
         </CardContent>
+        <CardFooter className="border-t pt-6">
+           <Button onClick={handleUpdateProfile} disabled={!newAvatar || isUploading}>
+            {isUploading ? 'Saving...' : 'Save Changes'}
+          </Button>
+          {newAvatar && (
+            <Button variant="ghost" onClick={() => setNewAvatar(null)} className="ml-2">
+              Cancel
+            </Button>
+          )}
+        </CardFooter>
       </Card>
     </AppShell>
   );

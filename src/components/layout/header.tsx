@@ -12,15 +12,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Bell, Search } from 'lucide-react';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 
 export function Header() {
-  const userAvatar = PlaceHolderImages.find((p) => p.id === 'user-avatar');
   const router = useRouter();
   const auth = useAuth();
+  const { user } = useUser();
 
   const handleLogout = async () => {
     try {
@@ -30,6 +29,11 @@ export function Header() {
       console.error("Error signing out: ", error);
     }
   };
+
+  const getInitials = (email?: string | null) => {
+    if (!email) return "AU";
+    return email.charAt(0).toUpperCase();
+  }
 
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b bg-background px-6">
@@ -59,15 +63,15 @@ export function Header() {
           >
             <Avatar className="h-9 w-9">
               <AvatarImage
-                src={userAvatar?.imageUrl}
-                data-ai-hint={userAvatar?.imageHint}
+                src={user?.photoURL ?? ''}
+                alt={user?.displayName ?? 'User avatar'}
               />
-              <AvatarFallback>AU</AvatarFallback>
+              <AvatarFallback>{getInitials(user?.email)}</AvatarFallback>
             </Avatar>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Admin User</DropdownMenuLabel>
+          <DropdownMenuLabel>{user?.displayName || user?.email || 'Admin User'}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onClick={() => router.push('/profile')}>
             Profile
