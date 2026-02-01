@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { AddCaseDialog } from '@/components/cases/add-case-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Case } from '@/lib/mock-data';
@@ -36,12 +36,21 @@ export default function CasesPage() {
     if (!user) return null;
     return query(
         collection(firestore, 'cases'), 
-        where('ownerId', '==', user.uid),
-        orderBy('createdAt', 'desc')
+        where('ownerId', '==', user.uid)
     );
   }, [firestore, user]);
 
-  const { data: cases, isLoading } = useCollection<Case>(casesQuery);
+  const { data: unsortedCases, isLoading } = useCollection<Case>(casesQuery);
+
+  const cases = useMemo(() => {
+    if (!unsortedCases) return [];
+    // Sort on the client-side
+    return [...unsortedCases].sort((a, b) => {
+        const dateA = a.createdAt?.toDate()?.getTime() ?? 0;
+        const dateB = b.createdAt?.toDate()?.getTime() ?? 0;
+        return dateB - dateA; // Descending order
+    });
+  }, [unsortedCases]);
 
   return (
     <AppShell>
