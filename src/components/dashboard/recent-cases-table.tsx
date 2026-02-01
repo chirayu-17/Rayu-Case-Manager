@@ -23,10 +23,16 @@ import {
   } from "@/components/ui/dropdown-menu"
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal } from 'lucide-react';
-import { recentCases } from '@/lib/mock-data';
+import { Case } from '@/lib/mock-data';
 import { StatusBadge } from '@/components/cases/status-badge';
+import { Skeleton } from '../ui/skeleton';
 
-export function RecentCasesTable() {
+interface RecentCasesTableProps {
+    cases: Case[] | null;
+    isLoading: boolean;
+}
+
+export function RecentCasesTable({ cases, isLoading }: RecentCasesTableProps) {
   return (
     <Card>
       <CardHeader>
@@ -34,48 +40,61 @@ export function RecentCasesTable() {
         <CardDescription>An overview of your most recent cases.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Case ID</TableHead>
-              <TableHead>Client Name</TableHead>
-              <TableHead>Case Type</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Next Hearing</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {recentCases.map((caseItem) => (
-              <TableRow key={caseItem.id}>
-                <TableCell className="font-medium">{caseItem.id}</TableCell>
-                <TableCell>{caseItem.clientName}</TableCell>
-                <TableCell>{caseItem.caseType}</TableCell>
-                <TableCell>
-                  <StatusBadge status={caseItem.status} />
-                </TableCell>
-                <TableCell>
-                  {caseItem.nextHearingDate
-                    ? new Date(caseItem.nextHearingDate).toLocaleDateString()
-                    : 'N/A'}
-                </TableCell>
-                <TableCell className="text-right">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                                <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem>View Details</DropdownMenuItem>
-                            <DropdownMenuItem>Edit Case</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        {isLoading ? (
+             <div className="space-y-4">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+             </div>
+        ) : cases && cases.length > 0 ? (
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Client Alias</TableHead>
+                <TableHead>Offense</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Next Hearing</TableHead>
+                <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {cases.map((caseItem) => (
+                <TableRow key={caseItem.id}>
+                    <TableCell className="font-medium">{caseItem.clientAlias}</TableCell>
+                    <TableCell>{caseItem.offense}</TableCell>
+                    <TableCell>
+                    <StatusBadge status={caseItem.status} />
+                    </TableCell>
+                    <TableCell>
+                    {caseItem.nextHearingDate
+                        ? new Date(caseItem.nextHearingDate.toDate()).toLocaleDateString()
+                        : 'N/A'}
+                    </TableCell>
+                    <TableCell className="text-right">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon">
+                                    <MoreHorizontal className="h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                <DropdownMenuItem>View Details</DropdownMenuItem>
+                                <DropdownMenuItem>Edit Case</DropdownMenuItem>
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                    </TableCell>
+                </TableRow>
+                ))}
+            </TableBody>
+            </Table>
+        ) : (
+            <div className="text-center py-12">
+              <h3 className="text-xl font-semibold">No cases found</h3>
+              <p className="text-muted-foreground mt-2">
+                Once you add cases, your most recent ones will appear here.
+              </p>
+            </div>
+        )}
       </CardContent>
     </Card>
   );

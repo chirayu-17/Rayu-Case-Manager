@@ -6,10 +6,6 @@
       "type": "object",
       "description": "Represents a legal case managed by the application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Case entity."
-        },
         "clientAlias": {
           "type": "string",
           "description": "The alias or pseudonym used for the client in the case."
@@ -24,26 +20,30 @@
         },
         "clientId": {
           "type": "string",
-          "description": "Reference to Client. (Relationship: Client 1:N Case)"
+          "description": "Reference to the Client document ID."
         },
-        "evidenceIds": {
-          "type": "array",
-          "description": "References to Evidence. (Relationship: Case 1:N Evidence)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "billingId": {
+        "ownerId": {
           "type": "string",
-          "description": "Reference to Billing. (Relationship: Billing 1:1 Case)"
+          "description": "The UID of the user who owns this case."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the case was created."
+        },
+        "nextHearingDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "The date of the next hearing."
         }
       },
       "required": [
-        "id",
         "clientAlias",
         "offense",
         "status",
-        "clientId"
+        "clientId",
+        "ownerId",
+        "createdAt"
       ]
     },
     "Client": {
@@ -52,10 +52,6 @@
       "type": "object",
       "description": "Represents a client managed by the application.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Client entity."
-        },
         "firstName": {
           "type": "string",
           "description": "The first name of the client."
@@ -72,13 +68,23 @@
         "phone": {
           "type": "string",
           "description": "The phone number of the client."
+        },
+        "ownerId": {
+          "type": "string",
+          "description": "The UID of the user who owns this client record."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The timestamp when the client was created."
         }
       },
       "required": [
-        "id",
         "firstName",
         "lastName",
-        "email"
+        "email",
+        "ownerId",
+        "createdAt"
       ]
     },
     "Evidence": {
@@ -87,10 +93,6 @@
       "type": "object",
       "description": "Represents evidence related to a case.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Evidence entity."
-        },
         "caseId": {
           "type": "string",
           "description": "Reference to Case. (Relationship: Case 1:N Evidence)"
@@ -111,7 +113,6 @@
         }
       },
       "required": [
-        "id",
         "caseId",
         "description",
         "url"
@@ -123,10 +124,6 @@
       "type": "object",
       "description": "Represents billing information for a case.",
       "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Billing entity."
-        },
         "caseId": {
           "type": "string",
           "description": "Reference to Case. (Relationship: Billing 1:1 Case)"
@@ -154,7 +151,6 @@
         }
       },
       "required": [
-        "id",
         "caseId",
         "hourlyRate",
         "billableHours",
@@ -179,7 +175,7 @@
           "schema": {
             "$ref": "#/backend/entities/Client"
           },
-          "description": "Stores client information. Root-level collection for easy access and management.",
+          "description": "Stores client information in a top-level collection for easy querying by owner.",
           "params": [
             {
               "name": "clientId",
@@ -189,18 +185,14 @@
         }
       },
       {
-        "path": "/clients/{clientId}/cases/{caseId}",
+        "path": "/cases/{caseId}",
         "definition": {
           "entityName": "Case",
           "schema": {
             "$ref": "#/backend/entities/Case"
           },
-          "description": "Stores case information associated with a client. Nested under /clients/{clientId} to represent the 1:N relationship.",
+          "description": "Stores case information in a top-level collection. Cases contain an ownerId for direct querying.",
           "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier for the client."
-            },
             {
               "name": "caseId",
               "description": "The unique identifier for the case."
@@ -209,18 +201,14 @@
         }
       },
       {
-        "path": "/clients/{clientId}/cases/{caseId}/evidence/{evidenceId}",
+        "path": "/cases/{caseId}/evidence/{evidenceId}",
         "definition": {
           "entityName": "Evidence",
           "schema": {
             "$ref": "#/backend/entities/Evidence"
           },
-          "description": "Stores evidence associated with a case. Nested under /clients/{clientId}/cases/{caseId} to represent the 1:N relationship.",
+          "description": "Stores evidence associated with a case. Nested under /cases/{caseId} for clear relational structure.",
           "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier for the client."
-            },
             {
               "name": "caseId",
               "description": "The unique identifier for the case."
@@ -233,18 +221,14 @@
         }
       },
       {
-        "path": "/clients/{clientId}/cases/{caseId}/billing/{billingId}",
+        "path": "/cases/{caseId}/billing/{billingId}",
         "definition": {
           "entityName": "Billing",
           "schema": {
             "$ref": "#/backend/entities/Billing"
           },
-          "description": "Stores billing information associated with a case. Nested under /clients/{clientId}/cases/{caseId} for direct access.",
+          "description": "Stores billing information associated with a case. Nested under /cases/{caseId} for direct access.",
           "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier for the client."
-            },
             {
               "name": "caseId",
               "description": "The unique identifier for the case."
@@ -257,6 +241,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to follow best practices for security, scalability, and debuggability, prioritizing Authorization Independence and Structural Segregation.\n\nCases, Clients, Evidence, and Billing information are stored in separate collections to maintain a homogeneous security posture (Structural Segregation). To ensure Authorization Independence (avoiding `get()` calls in security rules), access control data is denormalized where necessary.\n\nClients are stored at the top level in `/clients/{clientId}`. Cases are nested under the Client as `/clients/{clientId}/cases/{caseId}` to represent the 1:N relationship. This structure allows for simple ownership-based security rules. Since evidence is associated with cases and owned by users (via the client-case relationship), evidence is structured as `/clients/{clientId}/cases/{caseId}/evidence/{evidenceId}`. Billing is kept separate for clarity and is located as `/clients/{clientId}/cases/{caseId}/billing/{billingId}`.\n\nThis design avoids the need for complex rules or filters and allows for efficient data retrieval and management, especially when listing cases or evidence associated with a specific client."
+    "reasoning": "The Firestore structure has been flattened to prioritize query performance for the application's primary use cases. Storing 'clients' and 'cases' in top-level collections with an 'ownerId' field allows for simple, efficient, and scalable queries to fetch all data belonging to a specific user (e.g., a lawyer). This avoids complex and slow cross-collection queries that would be necessary in a deeply nested structure. Sub-collections like 'evidence' and 'billing' are still nested under their parent 'case' to maintain a logical and clear data relationship where direct querying of the parent is already established."
   }
 }
