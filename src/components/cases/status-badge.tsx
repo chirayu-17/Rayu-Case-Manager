@@ -7,32 +7,38 @@ type StatusBadgeProps = {
 };
 
 export function StatusBadge({ status }: StatusBadgeProps) {
-  const baseClasses = "font-code text-xs";
+  const baseClasses = "capitalize";
 
   switch (status) {
-    case CaseStatus.InTrouble:
+    case CaseStatus.Open:
       return (
         <Badge
-          className={cn(baseClasses, "bg-primary text-primary-foreground hover:bg-primary/90 border-none")}
+          className={cn(baseClasses, "bg-green-100 text-green-800 border-green-200 hover:bg-green-100/80")}
         >
           {status}
         </Badge>
       );
-    case CaseStatus.AllGood:
-      return (
-        <Badge variant="outline" className={cn(baseClasses, "border-primary text-primary")}>
-          {status}
-        </Badge>
-      );
-    case CaseStatus.SlippinJimmy:
-      return (
-        <Badge
-          className={cn(baseClasses, "bg-stripes text-primary border-border")}
-        >
-          {status}
-        </Badge>
-      );
+    case CaseStatus.Closed:
+        return (
+            <Badge variant="secondary" className={cn(baseClasses)}>
+                {status}
+            </Badge>
+        );
+    case CaseStatus.HearingScheduled:
+        return (
+            <Badge
+                className={cn(baseClasses, "bg-blue-100 text-blue-800 border-blue-200 hover:bg-blue-100/80")}
+            >
+                {status}
+            </Badge>
+        );
+    case CaseStatus.Urgent:
+        return (
+            <Badge variant="destructive" className={cn(baseClasses)}>
+                {status}
+            </Badge>
+        );
     default:
-      return <Badge variant="secondary">{status}</Badge>;
+      return <Badge variant="outline">{status}</Badge>;
   }
 }
