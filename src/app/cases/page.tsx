@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,11 +27,14 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
+import { EditCaseDialog } from '@/components/cases/edit-case-dialog';
 
 export default function CasesPage() {
   const [isAddCaseOpen, setIsAddCaseOpen] = useState(false);
+  const [editingCase, setEditingCase] = useState<Case | null>(null);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
 
   const casesQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -51,6 +55,10 @@ export default function CasesPage() {
         return dateB - dateA; // Descending order
     });
   }, [unsortedCases]);
+  
+  const handleViewDetails = (caseId: string) => {
+    router.push(`/cases/${caseId}`);
+  };
 
   return (
     <AppShell>
@@ -101,8 +109,8 @@ export default function CasesPage() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
-                          <DropdownMenuItem>View Details</DropdownMenuItem>
-                          <DropdownMenuItem>Edit Case</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => handleViewDetails(caseItem.id)}>View Details</DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setEditingCase(caseItem)}>Edit Case</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -121,6 +129,11 @@ export default function CasesPage() {
         </CardContent>
       </Card>
       <AddCaseDialog open={isAddCaseOpen} onOpenChange={setIsAddCaseOpen} />
+      <EditCaseDialog 
+        open={!!editingCase} 
+        onOpenChange={(isOpen) => !isOpen && setEditingCase(null)}
+        caseItem={editingCase}
+      />
     </AppShell>
   );
 }

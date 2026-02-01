@@ -6,13 +6,17 @@ import { Briefcase, CalendarClock, Users } from 'lucide-react';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 import { RecentCasesTable } from '@/components/dashboard/recent-cases-table';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { addDays, isWithinInterval } from 'date-fns';
 import { Case } from '@/lib/mock-data';
+import { useRouter } from 'next/navigation';
+import { EditCaseDialog } from '@/components/cases/edit-case-dialog';
 
 export default function DashboardPage() {
   const { user } = useUser();
   const firestore = useFirestore();
+  const router = useRouter();
+  const [editingCase, setEditingCase] = useState<Case | null>(null);
 
   const clientsQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -55,6 +59,14 @@ export default function DashboardPage() {
   const totalClients = isLoadingClients ? '...' : clients?.length ?? 0;
   const totalCases = isLoadingCases ? '...' : cases?.length ?? 0;
 
+  const handleViewDetails = (caseId: string) => {
+    router.push(`/cases/${caseId}`);
+  };
+
+  const handleEditCase = (caseItem: Case) => {
+    setEditingCase(caseItem);
+  };
+
   return (
     <AppShell>
       <div className="space-y-6">
@@ -82,9 +94,19 @@ export default function DashboardPage() {
         </div>
 
         <div>
-          <RecentCasesTable cases={recentCases} isLoading={isLoadingRecentCases} />
+          <RecentCasesTable 
+            cases={recentCases} 
+            isLoading={isLoadingRecentCases}
+            onEdit={handleEditCase}
+            onViewDetails={handleViewDetails}
+          />
         </div>
       </div>
+      <EditCaseDialog 
+        open={!!editingCase} 
+        onOpenChange={(isOpen) => !isOpen && setEditingCase(null)}
+        caseItem={editingCase}
+      />
     </AppShell>
   );
 }

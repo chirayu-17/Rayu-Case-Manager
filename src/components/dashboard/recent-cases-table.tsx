@@ -31,9 +31,11 @@ import { format } from 'date-fns';
 interface RecentCasesTableProps {
     cases: Case[] | null;
     isLoading: boolean;
+    onViewDetails: (caseId: string) => void;
+    onEdit: (caseItem: Case) => void;
 }
 
-export function RecentCasesTable({ cases, isLoading }: RecentCasesTableProps) {
+export function RecentCasesTable({ cases, isLoading, onViewDetails, onEdit }: RecentCasesTableProps) {
   return (
     <Card>
       <CardHeader>
@@ -79,8 +81,8 @@ export function RecentCasesTable({ cases, isLoading }: RecentCasesTableProps) {
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
-                                <DropdownMenuItem>View Details</DropdownMenuItem>
-                                <DropdownMenuItem>Edit Case</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onViewDetails(caseItem.id)}>View Details</DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => onEdit(caseItem)}>Edit Case</DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
                     </TableCell>
