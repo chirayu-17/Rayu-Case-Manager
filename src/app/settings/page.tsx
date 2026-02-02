@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-8 max-w-4xl mx-auto">
+      <div className="space-y-8 max-w-4xl mx-auto" suppressHydrationWarning>
         <div className="space-y-2">
             <h1 className="text-3xl font-bold font-headline">Settings</h1>
             <p className="text-muted-foreground">Manage your account and application settings.</p>
