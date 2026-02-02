@@ -35,8 +35,8 @@ export default function DashboardPage() {
     if (!cases) return { recentCases: [], isLoadingRecentCases: false };
 
     const sorted = [...cases].sort((a, b) => {
-        const dateA = a.createdAt?.toDate()?.getTime() ?? 0;
-        const dateB = b.createdAt?.toDate()?.getTime() ?? 0;
+        const dateA = a.createdAt?.toDate?.()?.getTime() ?? 0;
+        const dateB = b.createdAt?.toDate?.()?.getTime() ?? 0;
         return dateB - dateA; // Descending order
     });
 
@@ -48,7 +48,7 @@ export default function DashboardPage() {
     const now = new Date();
     const sevenDaysFromNow = addDays(now, 7);
     const count = cases.filter(c => {
-      if (!c.nextHearingDate) return false;
+      if (!c.nextHearingDate || !c.nextHearingDate.toDate) return false;
       const hearingDate = c.nextHearingDate.toDate();
       return isWithinInterval(hearingDate, { start: now, end: sevenDaysFromNow });
     }).length;

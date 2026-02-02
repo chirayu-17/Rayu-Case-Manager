@@ -80,11 +80,11 @@ export default function CaseDetailsPage() {
                     </div>
                      <div className="flex items-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span><span className="font-semibold">Opened:</span> {format(caseItem.createdAt.toDate(), 'PP')}</span>
+                        <span><span className="font-semibold">Opened:</span> {caseItem.createdAt?.toDate ? format(caseItem.createdAt.toDate(), 'PP') : '...'}</span>
                     </div>
                     <div className="flex items-center gap-2 col-span-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span><span className="font-semibold">Next Hearing:</span> {caseItem.nextHearingDate ? format(caseItem.nextHearingDate.toDate(), 'PPP p') : 'Not Scheduled'}</span>
+                        <span><span className="font-semibold">Next Hearing:</span> {caseItem.nextHearingDate?.toDate ? format(caseItem.nextHearingDate.toDate(), 'PPP p') : 'Not Scheduled'}</span>
                     </div>
                 </div>
               ) : (

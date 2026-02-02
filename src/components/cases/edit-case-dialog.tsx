@@ -59,8 +59,8 @@ export function EditCaseDialog({ open, onOpenChange, caseItem }: EditCaseDialogP
       form.reset({
         offense: caseItem.offense,
         status: caseItem.status,
-        nextHearingDate: caseItem.nextHearingDate ? caseItem.nextHearingDate.toDate() : null,
-        nextHearingTime: caseItem.nextHearingDate ? format(caseItem.nextHearingDate.toDate(), 'HH:mm') : '',
+        nextHearingDate: caseItem.nextHearingDate?.toDate ? caseItem.nextHearingDate.toDate() : null,
+        nextHearingTime: caseItem.nextHearingDate?.toDate ? format(caseItem.nextHearingDate.toDate(), 'HH:mm') : '',
       });
     }
   }, [caseItem, form]);

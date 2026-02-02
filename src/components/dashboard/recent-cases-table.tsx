@@ -69,7 +69,7 @@ export function RecentCasesTable({ cases, isLoading, onViewDetails, onEdit }: Re
                     <StatusBadge status={caseItem.status} />
                     </TableCell>
                     <TableCell>
-                    {caseItem.nextHearingDate
+                    {caseItem.nextHearingDate?.toDate
                         ? format(caseItem.nextHearingDate.toDate(), 'PP')
                         : 'N/A'}
                     </TableCell>

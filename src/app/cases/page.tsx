@@ -50,8 +50,8 @@ export default function CasesPage() {
     if (!unsortedCases) return [];
     // Sort on the client-side
     return [...unsortedCases].sort((a, b) => {
-        const dateA = a.createdAt?.toDate()?.getTime() ?? 0;
-        const dateB = b.createdAt?.toDate()?.getTime() ?? 0;
+        const dateA = a.createdAt?.toDate?.()?.getTime() ?? 0;
+        const dateB = b.createdAt?.toDate?.()?.getTime() ?? 0;
         return dateB - dateA; // Descending order
     });
   }, [unsortedCases]);
@@ -97,7 +97,7 @@ export default function CasesPage() {
                       <StatusBadge status={caseItem.status} />
                     </TableCell>
                     <TableCell>
-                      {caseItem.nextHearingDate
+                      {caseItem.nextHearingDate?.toDate
                         ? format(caseItem.nextHearingDate.toDate(), 'PP')
                         : 'N/A'}
                     </TableCell>

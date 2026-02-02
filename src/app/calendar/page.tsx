@@ -30,11 +30,11 @@ export default function CalendarPage() {
         if (!cases) return { hearingDates: [], casesOnSelectedDay: [] };
 
         const dates = cases
-            .filter(c => c.nextHearingDate)
+            .filter(c => c.nextHearingDate && c.nextHearingDate.toDate)
             .map(c => c.nextHearingDate.toDate());
 
         const selected = selectedDate
-            ? cases.filter(c => c.nextHearingDate && isSameDay(c.nextHearingDate.toDate(), selectedDate))
+            ? cases.filter(c => c.nextHearingDate && c.nextHearingDate.toDate && isSameDay(c.nextHearingDate.toDate(), selectedDate))
             : [];
             
         // Sort selected cases by time
