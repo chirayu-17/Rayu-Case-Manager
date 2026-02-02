@@ -10,6 +10,7 @@ import { Case } from '@/lib/mock-data';
 import { format, isSameDay } from 'date-fns';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/cases/status-badge';
+import { CalendarCheck2 } from 'lucide-react';
 
 export default function CalendarPage() {
     const { user, isUserLoading } = useUser();
@@ -56,20 +57,20 @@ export default function CalendarPage() {
             <CardTitle>Case Calendar</CardTitle>
             <CardDescription>Upcoming hearings and deadlines.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex justify-center p-2 sm:p-4">
             {isLoading || isUserLoading ? (
-                <Skeleton className="w-full h-[350px]" />
+                <Skeleton className="w-full h-[350px] rounded-lg" />
             ) : (
                 <Calendar
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="rounded-md border p-0"
+                    className="rounded-md border"
                     modifiers={{
                         hearing: hearingDates,
                     }}
                     modifiersClassNames={{
-                        hearing: 'bg-primary/20 text-primary font-bold rounded-md',
+                        hearing: 'bg-primary text-primary-foreground rounded-full',
                     }}
                 />
             )}
@@ -86,33 +87,30 @@ export default function CalendarPage() {
             <CardContent>
                 {isLoading || isUserLoading ? (
                     <div className="space-y-4">
-                        <Skeleton className="h-16 w-full" />
-                        <Skeleton className="h-16 w-full" />
+                        <Skeleton className="h-24 w-full" />
+                        <Skeleton className="h-24 w-full" />
                     </div>
                 ) : casesOnSelectedDay.length > 0 ? (
                     <div className="space-y-4">
                        {casesOnSelectedDay.map(caseItem => (
-                            <div key={caseItem.id} className="p-3 bg-muted/50 rounded-lg">
-                                <div className="flex justify-between items-start gap-2">
-                                    <div>
-                                        <p className="font-semibold text-sm">{caseItem.clientAlias}</p>
-                                        <p className="text-xs text-muted-foreground truncate max-w-40">{caseItem.offense}</p>
-                                    </div>
-                                    {caseItem.nextHearingDate && (
-                                        <p className="text-xs shrink-0 font-mono text-muted-foreground">
+                            <div key={caseItem.id} className="rounded-lg border bg-card p-4 transition-all hover:shadow-md">
+                                <div className="flex justify-between items-center mb-2">
+                                    <p className="font-semibold text-primary">{caseItem.clientAlias}</p>
+                                    {caseItem.nextHearingDate?.toDate && (
+                                        <p className="text-sm font-medium text-muted-foreground">
                                             {format(caseItem.nextHearingDate.toDate(), 'p')}
                                         </p>
                                     )}
                                 </div>
-                                <div className="mt-2">
-                                    <StatusBadge status={caseItem.status} />
-                                </div>
+                                <p className="text-sm text-muted-foreground mb-3">{caseItem.offense}</p>
+                                <StatusBadge status={caseItem.status} />
                             </div>
                        ))}
                     </div>
                 ) : (
-                    <div className="text-center py-10">
-                        <p className="text-muted-foreground">No hearings scheduled for this day.</p>
+                    <div className="flex flex-col items-center justify-center text-center py-10">
+                        <CalendarCheck2 className="h-12 w-12 text-muted-foreground/50" />
+                        <p className="text-muted-foreground mt-4">No hearings scheduled for this day.</p>
                     </div>
                 )}
             </CardContent>
