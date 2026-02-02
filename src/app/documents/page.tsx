@@ -41,7 +41,7 @@ export default function DocumentsPage() {
 
   return (
     <AppShell>
-      <div className="grid gap-6 md:grid-cols-[300px_1fr] h-[calc(100vh-100px)]">
+      <div className="grid gap-6 md:grid-cols-[300px_1fr]">
         <Card className="flex flex-col">
           <CardHeader>
             <CardTitle>Select a Case</CardTitle>

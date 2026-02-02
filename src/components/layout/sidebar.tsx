@@ -27,7 +27,7 @@ export function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="fixed left-0 top-0 z-50 flex h-full w-64 flex-col border-r bg-background">
+    <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
       <div className="p-6">
         <Link href="/dashboard" className="block">
           <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
