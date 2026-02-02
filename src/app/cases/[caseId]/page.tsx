@@ -2,14 +2,14 @@
 
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useDoc, useFirestore, useMemoFirebase } from '@/firebase';
+import { useDoc, useFirestore, useMemoFirebase, useCollection } from '@/firebase';
 import { Case, Client } from '@/lib/mock-data';
-import { doc } from 'firebase/firestore';
-import { useParams } from 'next/navigation';
+import { collection, doc } from 'firebase/firestore';
+import { useParams, useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/cases/status-badge';
 import { format } from 'date-fns';
-import { ArrowLeft, Briefcase, Calendar, User, FileText, Banknote } from 'lucide-react';
+import { ArrowLeft, Briefcase, Calendar, User, FileText, Banknote, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -17,6 +17,7 @@ export default function CaseDetailsPage() {
   const params = useParams();
   const caseId = params.caseId as string;
   const firestore = useFirestore();
+  const router = useRouter();
 
   const caseRef = useMemoFirebase(() => {
     if (!caseId) return null;
@@ -31,8 +32,15 @@ export default function CaseDetailsPage() {
   }, [firestore, caseItem]);
 
   const { data: client, isLoading: isLoadingClient } = useDoc<Client>(clientRef);
+  
+  const evidenceQuery = useMemoFirebase(() => {
+    if (!caseId) return null;
+    return collection(firestore, 'cases', caseId, 'evidence');
+  }, [firestore, caseId]);
 
-  const isLoading = isLoadingCase || isLoadingClient;
+  const { data: evidence, isLoading: isLoadingEvidence } = useCollection(evidenceQuery);
+
+  const evidenceCount = evidence?.length ?? 0;
 
   return (
     <AppShell>
@@ -49,7 +57,7 @@ export default function CaseDetailsPage() {
         <div className="lg:col-span-2 space-y-6">
           <Card>
             <CardHeader>
-                {isLoading ? (
+                {isLoadingCase ? (
                     <>
                         <Skeleton className="h-8 w-3/4" />
                         <Skeleton className="h-4 w-1/2 mt-2" />
@@ -67,7 +75,7 @@ export default function CaseDetailsPage() {
                 ) : null }
             </CardHeader>
             <CardContent>
-              {isLoading ? (
+              {isLoadingCase ? (
                 <div className="space-y-4">
                     <Skeleton className="h-6 w-full" />
                     <Skeleton className="h-6 w-2/3" />
@@ -95,12 +103,24 @@ export default function CaseDetailsPage() {
           
           <div className="grid md:grid-cols-2 gap-6">
             <Card>
-                <CardHeader className="flex-row items-center gap-4 space-y-0">
-                    <FileText className="h-6 w-6 text-primary" />
-                    <CardTitle>Evidence</CardTitle>
+                <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
+                    <div className="flex items-center gap-4">
+                        <FileText className="h-6 w-6 text-primary" />
+                        <CardTitle>Evidence</CardTitle>
+                    </div>
+                     <Button variant="outline" size="sm" onClick={() => router.push('/documents')}>
+                        Manage
+                        <ExternalLink className="ml-2 h-4 w-4" />
+                    </Button>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-muted-foreground text-sm">Evidence tracking is not yet implemented.</p>
+                    {isLoadingEvidence ? (
+                        <Skeleton className="h-5 w-3/4" />
+                    ) : (
+                         <p className="text-muted-foreground text-sm">
+                            {evidenceCount} piece{evidenceCount !== 1 ? 's' : ''} of evidence filed.
+                        </p>
+                    )}
                 </CardContent>
             </Card>
             <Card>
@@ -123,7 +143,7 @@ export default function CaseDetailsPage() {
                 <CardTitle>Client Info</CardTitle>
             </CardHeader>
             <CardContent>
-                {isLoading ? (
+                {isLoadingClient ? (
                     <div className="space-y-3">
                         <Skeleton className="h-5 w-4/5" />
                         <Skeleton className="h-5 w-full" />
