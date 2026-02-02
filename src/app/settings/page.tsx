@@ -69,9 +69,6 @@ export default function SettingsPage() {
             <CardDescription>View and edit your personal information.</CardDescription>
           </CardHeader>
           <CardContent>
-            <p className="text-sm text-muted-foreground">
-                Your profile information is managed on a separate page. Click the button below to go there.
-            </p>
           </CardContent>
           <CardFooter className="border-t pt-6">
             <Button onClick={() => router.push('/profile')} suppressHydrationWarning>
