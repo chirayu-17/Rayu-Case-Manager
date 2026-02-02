@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -58,11 +57,9 @@ export default function CalendarPage() {
             <CardTitle>Case Calendar</CardTitle>
             <CardDescription>Upcoming hearings and deadlines.</CardDescription>
           </CardHeader>
-          <CardContent className="p-0">
+          <CardContent className="p-4">
             {isLoading || isUserLoading ? (
-                <div className="p-4">
-                    <Skeleton className="w-full h-[350px] rounded-lg" />
-                </div>
+                <Skeleton className="w-full h-[350px] rounded-lg" />
             ) : (
                 <Calendar
                     mode="single"
@@ -73,7 +70,7 @@ export default function CalendarPage() {
                         hearing: hearingDates,
                     }}
                     modifiersClassNames={{
-                        hearing: 'bg-primary/20 rounded-full',
+                        hearing: 'bg-primary/20 !rounded-full',
                     }}
                 />
             )}
