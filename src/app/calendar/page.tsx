@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useMemo } from 'react';
@@ -51,26 +52,28 @@ export default function CalendarPage() {
 
   return (
     <AppShell>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-[1fr_400px]">
+        <Card>
           <CardHeader>
             <CardTitle>Case Calendar</CardTitle>
             <CardDescription>Upcoming hearings and deadlines.</CardDescription>
           </CardHeader>
-          <CardContent className="flex justify-center p-2 sm:p-4">
+          <CardContent className="p-0">
             {isLoading || isUserLoading ? (
-                <Skeleton className="w-full h-[350px] rounded-lg" />
+                <div className="p-4">
+                    <Skeleton className="w-full h-[350px] rounded-lg" />
+                </div>
             ) : (
                 <Calendar
                     mode="single"
                     selected={selectedDate}
                     onSelect={setSelectedDate}
-                    className="rounded-md border"
+                    className="w-full"
                     modifiers={{
                         hearing: hearingDates,
                     }}
                     modifiersClassNames={{
-                        hearing: 'bg-primary text-primary-foreground rounded-full',
+                        hearing: 'bg-primary/20 rounded-full',
                     }}
                 />
             )}
@@ -94,10 +97,10 @@ export default function CalendarPage() {
                     <div className="space-y-4">
                        {casesOnSelectedDay.map(caseItem => (
                             <div key={caseItem.id} className="rounded-lg border bg-card p-4 transition-all hover:shadow-md">
-                                <div className="flex justify-between items-center mb-2">
+                                <div className="flex justify-between items-start mb-2">
                                     <p className="font-semibold text-primary">{caseItem.clientAlias}</p>
                                     {caseItem.nextHearingDate?.toDate && (
-                                        <p className="text-sm font-medium text-muted-foreground">
+                                        <p className="text-sm font-medium text-muted-foreground bg-muted px-2 py-1 rounded-md">
                                             {format(caseItem.nextHearingDate.toDate(), 'p')}
                                         </p>
                                     )}
