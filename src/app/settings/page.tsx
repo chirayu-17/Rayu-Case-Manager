@@ -11,15 +11,18 @@ import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
+import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
   const { toast } = useToast();
   const [notificationsOn, setNotificationsOn] = useState(true);
+  const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const router = useRouter();
   const auth = useAuth();
+  const { user } = useUser();
 
   const handleToggleNotifications = (checked: boolean) => {
     setNotificationsOn(checked);
@@ -47,9 +50,13 @@ export default function SettingsPage() {
     }
   };
 
+  const hasPasswordProvider = user?.providerData.some(
+    (provider) => provider.providerId === 'password'
+  );
+
   return (
     <AppShell>
-      <div className="space-y-8 max-w-4xl mx-auto">
+      <div className="space-y-8 max-w-4xl mx-auto" suppressHydrationWarning>
         <div className="space-y-2">
             <h1 className="text-3xl font-bold font-headline">Settings</h1>
             <p className="text-muted-foreground">Manage your account and application settings.</p>
@@ -81,11 +88,13 @@ export default function SettingsPage() {
                 <CardDescription>Manage your account security settings.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button disabled suppressHydrationWarning>
+                <Button onClick={() => setIsChangePasswordOpen(true)} disabled={!hasPasswordProvider} suppressHydrationWarning>
                     <KeyRound className="mr-2 h-4 w-4" />
                     Change Password
                 </Button>
-                <p className="text-xs text-muted-foreground mt-2">Password management is not yet implemented.</p>
+                <p className="text-xs text-muted-foreground mt-2">
+                    {hasPasswordProvider ? "Change your account password." : "Password change is not available for your sign-in method."}
+                </p>
             </CardContent>
         </Card>
 
@@ -177,6 +186,7 @@ export default function SettingsPage() {
             </CardFooter>
         </Card>
       </div>
+      <ChangePasswordDialog open={isChangePasswordOpen} onOpenChange={setIsChangePasswordOpen} />
     </AppShell>
   );
 }
