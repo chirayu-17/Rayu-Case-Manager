@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -12,14 +13,17 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { Bell, Search } from 'lucide-react';
+import { Bell, BellOff, Search } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
+import { useToast } from '@/hooks/use-toast';
 
 export function Header() {
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
+  const { toast } = useToast();
+  const [notificationsOn, setNotificationsOn] = useState(true);
 
   const handleLogout = async () => {
     try {
@@ -33,7 +37,16 @@ export function Header() {
   const getInitials = (email?: string | null) => {
     if (!email) return "AU";
     return email.charAt(0).toUpperCase();
-  }
+  };
+
+  const handleToggleNotifications = () => {
+    const newState = !notificationsOn;
+    setNotificationsOn(newState);
+    toast({
+      title: `Notifications ${newState ? 'Enabled' : 'Disabled'}`,
+      description: `You will ${newState ? '' : 'no longer '}receive notifications.`,
+    });
+  };
 
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b bg-background px-6">
@@ -50,9 +63,10 @@ export function Header() {
         size="icon"
         className="rounded-full"
         suppressHydrationWarning
+        onClick={handleToggleNotifications}
       >
-        <Bell className="h-5 w-5" />
-        <span className="sr-only">Notifications</span>
+        {notificationsOn ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
+        <span className="sr-only">Toggle Notifications</span>
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
