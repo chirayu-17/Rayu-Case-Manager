@@ -49,7 +49,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-8 max-w-4xl mx-auto" suppressHydrationWarning>
+      <div className="space-y-8 max-w-4xl mx-auto">
         <div className="space-y-2">
             <h1 className="text-3xl font-bold font-headline">Settings</h1>
             <p className="text-muted-foreground">Manage your account and application settings.</p>
@@ -67,7 +67,7 @@ export default function SettingsPage() {
             </p>
           </CardContent>
           <CardFooter className="border-t pt-6">
-            <Button onClick={() => router.push('/profile')}>
+            <Button onClick={() => router.push('/profile')} suppressHydrationWarning>
                 <User className="mr-2 h-4 w-4" />
                 Go to Profile
             </Button>
@@ -81,7 +81,7 @@ export default function SettingsPage() {
                 <CardDescription>Manage your account security settings.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button disabled>
+                <Button disabled suppressHydrationWarning>
                     <KeyRound className="mr-2 h-4 w-4" />
                     Change Password
                 </Button>
@@ -105,6 +105,7 @@ export default function SettingsPage() {
                     id="notifications-switch"
                     checked={notificationsOn}
                     onCheckedChange={handleToggleNotifications}
+                    suppressHydrationWarning
                 />
             </div>
           </CardContent>
@@ -121,6 +122,7 @@ export default function SettingsPage() {
                   value={theme} 
                   onValueChange={(value) => setTheme(value as 'light' | 'dark' | 'system')} 
                   className="grid max-w-md grid-cols-3 gap-8 pt-2"
+                  suppressHydrationWarning
               >
                   <div>
                       <RadioGroupItem value="light" id="light" className="peer sr-only" />
@@ -168,7 +170,7 @@ export default function SettingsPage() {
                 </p>
             </CardContent>
             <CardFooter className="border-t pt-6">
-                <Button variant="destructive" onClick={handleLogout}>
+                <Button variant="destructive" onClick={handleLogout} suppressHydrationWarning>
                     <LogOut className="mr-2 h-4 w-4" />
                     Logout
                 </Button>
