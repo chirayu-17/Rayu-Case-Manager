@@ -28,12 +28,20 @@ export function ThemeProvider({
   storageKey = "rayush-theme",
   ...props
 }: ThemeProviderProps) {
-  const [theme, setTheme] = React.useState<Theme>(() => {
-    if (typeof window === 'undefined') {
-      return defaultTheme;
+  // Use a state that is consistent on server and client for the initial render
+  const [theme, setTheme] = React.useState<Theme>(defaultTheme)
+
+  React.useEffect(() => {
+    // After the component mounts on the client, read the theme from localStorage
+    // and update the state. This will cause a re-render with the correct theme
+    // but avoids the hydration mismatch.
+    const storedTheme = (localStorage.getItem(storageKey) as Theme) || defaultTheme;
+    if (storedTheme !== theme) {
+      setTheme(storedTheme);
     }
-    return (localStorage.getItem(storageKey) as Theme) || defaultTheme
-  })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []) // Empty dependency array means this runs once on mount.
+
 
   React.useEffect(() => {
     const root = window.document.documentElement
@@ -47,18 +55,25 @@ export function ThemeProvider({
         : "light"
 
       root.classList.add(systemTheme)
-      return
-    }
+      
+      // Also listen for changes in system theme
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      const handleChange = (e: MediaQueryListEvent) => {
+          root.classList.remove("light", "dark");
+          root.classList.add(e.matches ? "dark" : "light");
+      };
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
 
-    root.classList.add(theme)
+    } else {
+      root.classList.add(theme)
+    }
   }, [theme])
 
   const value = {
     theme,
     setTheme: (theme: Theme) => {
-      if (typeof window !== 'undefined') {
-        localStorage.setItem(storageKey, theme)
-      }
+      localStorage.setItem(storageKey, theme)
       setTheme(theme)
     },
   }
