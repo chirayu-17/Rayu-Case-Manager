@@ -197,6 +197,7 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
                       <Input
                         type="time"
                         {...field}
+                        value={field.value ?? ''}
                         disabled={!form.watch('nextHearingDate')}
                       />
                     </FormControl>
