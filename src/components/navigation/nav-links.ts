@@ -1,4 +1,4 @@
-import { Home, Users, FolderKanban, Banknote } from "lucide-react";
+import { Home, Users, FolderKanban } from "lucide-react";
 import type { NavLink } from "@/lib/mock-data";
 
 export const navLinks: NavLink[] = [
@@ -16,10 +16,5 @@ export const navLinks: NavLink[] = [
     href: "/clients",
     label: "Clients",
     icon: Users,
-  },
-  {
-    href: "/billing",
-    label: "Billing",
-    icon: Banknote,
   },
 ];

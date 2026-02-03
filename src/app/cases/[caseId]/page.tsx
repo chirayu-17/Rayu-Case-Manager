@@ -9,7 +9,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 import { StatusBadge } from '@/components/cases/status-badge';
 import { format } from 'date-fns';
-import { ArrowLeft, Briefcase, Calendar, User, FileText, Banknote, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Briefcase, Calendar, User, FileText, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 
@@ -101,38 +101,27 @@ export default function CaseDetailsPage() {
             </CardContent>
           </Card>
           
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card>
-                <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
-                    <div className="flex items-center gap-4">
-                        <FileText className="h-6 w-6 text-primary" />
-                        <CardTitle>Evidence</CardTitle>
-                    </div>
-                     <Button variant="outline" size="sm" onClick={() => router.push('/documents')}>
-                        Manage
-                        <ExternalLink className="ml-2 h-4 w-4" />
-                    </Button>
-                </CardHeader>
-                <CardContent>
-                    {isLoadingEvidence ? (
-                        <Skeleton className="h-5 w-3/4" />
-                    ) : (
-                         <p className="text-muted-foreground text-sm">
-                            {evidenceCount} piece{evidenceCount !== 1 ? 's' : ''} of evidence filed.
-                        </p>
-                    )}
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex-row items-center gap-4 space-y-0">
-                    <Banknote className="h-6 w-6 text-primary" />
-                    <CardTitle>Billing</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-muted-foreground text-sm">Billing management is not yet implemented.</p>
-                </CardContent>
-            </Card>
-          </div>
+          <Card>
+              <CardHeader className="flex-row items-center justify-between space-y-0 pb-4">
+                  <div className="flex items-center gap-4">
+                      <FileText className="h-6 w-6 text-primary" />
+                      <CardTitle>Evidence</CardTitle>
+                  </div>
+                    <Button variant="outline" size="sm" onClick={() => router.push('/documents')}>
+                      Manage
+                      <ExternalLink className="ml-2 h-4 w-4" />
+                  </Button>
+              </CardHeader>
+              <CardContent>
+                  {isLoadingEvidence ? (
+                      <Skeleton className="h-5 w-3/4" />
+                  ) : (
+                        <p className="text-muted-foreground text-sm">
+                          {evidenceCount} piece{evidenceCount !== 1 ? 's' : ''} of evidence filed.
+                      </p>
+                  )}
+              </CardContent>
+          </Card>
 
         </div>
 

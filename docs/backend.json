@@ -117,46 +117,6 @@
         "description",
         "url"
       ]
-    },
-    "Billing": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Billing",
-      "type": "object",
-      "description": "Represents billing information for a case.",
-      "properties": {
-        "caseId": {
-          "type": "string",
-          "description": "Reference to Case. (Relationship: Billing 1:1 Case)"
-        },
-        "hourlyRate": {
-          "type": "number",
-          "description": "The hourly billing rate for the case."
-        },
-        "billableHours": {
-          "type": "number",
-          "description": "The number of billable hours for the case."
-        },
-        "totalAmount": {
-          "type": "number",
-          "description": "The total amount due for the case."
-        },
-        "paymentStatus": {
-          "type": "string",
-          "description": "The payment status of the bill (e.g., Paid, Unpaid, Overdue)."
-        },
-        "invoiceDate": {
-          "type": "string",
-          "description": "Date when the invoice was generated.",
-          "format": "date-time"
-        }
-      },
-      "required": [
-        "caseId",
-        "hourlyRate",
-        "billableHours",
-        "totalAmount",
-        "paymentStatus"
-      ]
     }
   },
   "auth": {
@@ -216,26 +176,6 @@
             {
               "name": "evidenceId",
               "description": "The unique identifier for the evidence."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/cases/{caseId}/billing/{billingId}",
-        "definition": {
-          "entityName": "Billing",
-          "schema": {
-            "$ref": "#/backend/entities/Billing"
-          },
-          "description": "Stores billing information associated with a case. Nested under /cases/{caseId} for direct access.",
-          "params": [
-            {
-              "name": "caseId",
-              "description": "The unique identifier for the case."
-            },
-            {
-              "name": "billingId",
-              "description": "The unique identifier for the billing."
             }
           ]
         }
