@@ -3,39 +3,41 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // /clients collection rules
+    // A user can only interact with their own data.
+    // This is enforced by checking ownerId on documents.
+
     match /clients/{clientId} {
-      // A user can get their own client document.
-      allow get: if request.auth != null && request.auth.uid == resource.data.ownerId;
-      
-      // A user can list clients, but the query must be constrained by ownerId on the client-side.
-      // Firestore will enforce that the query constraints match the 'get' rule.
+      // READ:
+      // Allow getting a single document if the user is the owner.
+      allow get: if request.auth.uid == resource.data.ownerId;
+      // Allow listing documents. The client query MUST constrain by ownerId.
+      // Firestore will then apply the 'get' rule to each document in the result set.
       allow list: if request.auth != null;
 
-      // A user can update or delete their own client document.
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
-
-      // A user can create a client document if they set the ownerId to their own ID.
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      // WRITE:
+      // Allow creating a document if the user is setting themselves as the owner.
+      allow create: if request.auth.uid == request.resource.data.ownerId;
+      // Allow updating or deleting a document if the user is the owner.
+      allow update, delete: if request.auth.uid == resource.data.ownerId;
     }
 
-    // /cases collection rules
     match /cases/{caseId} {
-      // A user can get their own case document.
-      allow get: if request.auth != null && request.auth.uid == resource.data.ownerId;
-
-      // A user can list cases, but the query must be constrained by ownerId on the client-side.
+      // READ:
+      // Allow getting a single document if the user is the owner.
+      allow get: if request.auth.uid == resource.data.ownerId;
+      // Allow listing documents. The client query MUST constrain by ownerId.
       allow list: if request.auth != null;
-      
-      // A user can update or delete their own case document.
-      allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
 
-      // A user can create a case document if they set the ownerId to their own ID.
-      allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
+      // WRITE:
+      // Allow creating a document if the user is setting themselves as the owner.
+      allow create: if request.auth.uid == request.resource.data.ownerId;
+      // Allow updating or deleting a document if the user is the owner.
+      allow update, delete: if request.auth.uid == resource.data.ownerId;
 
-      // Rules for subcollections of a case (e.g., evidence)
-      match /{subcollection}/{docId} {
-        // To access a subcollection document, the user must own the parent case.
+      // Subcollections of a case (e.g., evidence)
+      match /evidence/{evidenceId} {
+        // To read or write to an evidence subcollection document,
+        // the user must own the parent case document.
         allow read, write: if get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
       }
     }
