@@ -187,7 +187,6 @@ export function EditCaseDialog({ open, onOpenChange, caseItem }: EditCaseDialogP
                       <Input
                         type="time"
                         {...field}
-                        value={field.value ?? ''}
                         disabled={!form.watch('nextHearingDate')}
                       />
                     </FormControl>
