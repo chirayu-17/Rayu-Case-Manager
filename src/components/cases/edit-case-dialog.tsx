@@ -116,7 +116,7 @@ export function EditCaseDialog({ open, onOpenChange, caseItem }: EditCaseDialogP
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Edit Case</DialogTitle>

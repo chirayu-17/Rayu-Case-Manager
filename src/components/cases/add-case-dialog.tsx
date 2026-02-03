@@ -128,7 +128,7 @@ export function AddCaseDialog({ open, onOpenChange }: AddCaseDialogProps) {
   }
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>Open New Case</DialogTitle>
