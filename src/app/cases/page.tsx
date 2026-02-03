@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, PlusCircle } from 'lucide-react';
+import { MoreHorizontal, PlusCircle, Trash2 } from 'lucide-react';
 import {
   Table,
   TableBody,
@@ -14,8 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { useFirestore, useUser, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { AddCaseDialog } from '@/components/cases/add-case-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Case } from '@/lib/mock-data';
@@ -24,17 +24,31 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { format } from 'date-fns';
 import { EditCaseDialog } from '@/components/cases/edit-case-dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import { useToast } from '@/hooks/use-toast';
 
 export default function CasesPage() {
   const [isAddCaseOpen, setIsAddCaseOpen] = useState(false);
   const [editingCase, setEditingCase] = useState<Case | null>(null);
+  const [caseToDelete, setCaseToDelete] = useState<Case | null>(null);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
+  const { toast } = useToast();
 
   const casesQuery = useMemoFirebase(() => {
     if (!user) return null;
@@ -58,6 +72,20 @@ export default function CasesPage() {
   
   const handleViewDetails = (caseId: string) => {
     router.push(`/cases/${caseId}`);
+  };
+
+  const confirmDelete = () => {
+    if (!caseToDelete) return;
+
+    const docRef = doc(firestore, 'cases', caseToDelete.id);
+    deleteDocumentNonBlocking(docRef);
+
+    toast({
+        title: "Case Deleted",
+        description: `The case for "${caseToDelete.clientAlias}" has been deleted.`,
+    })
+
+    setCaseToDelete(null);
   };
 
   return (
@@ -111,6 +139,14 @@ export default function CasesPage() {
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => handleViewDetails(caseItem.id)}>View Details</DropdownMenuItem>
                           <DropdownMenuItem onClick={() => setEditingCase(caseItem)}>Edit Case</DropdownMenuItem>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            onClick={() => setCaseToDelete(caseItem)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete Case
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -134,6 +170,23 @@ export default function CasesPage() {
         onOpenChange={(isOpen) => !isOpen && setEditingCase(null)}
         caseItem={editingCase}
       />
+      <AlertDialog open={!!caseToDelete} onOpenChange={setCaseToDelete}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the case for{" "}
+                <strong>{caseToDelete?.clientAlias}</strong>. Please note that associated evidence files will not be deleted.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">
+                Delete Case
+            </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </AppShell>
   );
 }
