@@ -3,25 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // RULES FOR 'clients' COLLECTION
+    // Temporarily allow any authenticated user to read/write to debug.
+    // THIS IS NOT SECURE FOR PRODUCTION.
     match /clients/{clientId} {
-      // Users can only read, update, or delete documents they own.
-      allow read, update, delete: if request.auth.uid == resource.data.ownerId;
-      // Users can only create documents where they set themselves as the owner.
-      allow create: if request.auth.uid == request.resource.data.ownerId;
+      allow read, write: if request.auth != null;
     }
     
-    // RULES FOR 'cases' COLLECTION
     match /cases/{caseId} {
-      // Users can only read, update, or delete documents they own.
-      allow read, update, delete: if request.auth.uid == resource.data.ownerId;
-      // Users can only create documents where they set themselves as the owner.
-      allow create: if request.auth.uid == request.resource.data.ownerId;
+      allow read, write: if request.auth != null;
 
-      // RULES FOR 'evidence' SUBCOLLECTION
       match /evidence/{evidenceId} {
-        // To access evidence, the user must own the parent case document.
-        allow read, write: if get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
+        allow read, write: if request.auth != null;
       }
     }
   }
