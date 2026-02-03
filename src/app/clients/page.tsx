@@ -52,10 +52,12 @@ export default function ClientsPage() {
   const { data: clients, isLoading } = useCollection<Client>(clientsQuery);
 
   const handleDeleteRequest = async (client: Client) => {
+    if (!user) return;
     setIsCheckingCases(true);
     // Check if client has any associated cases
     const casesQuery = query(
-        collection(firestore, 'cases'), 
+        collection(firestore, 'cases'),
+        where('ownerId', '==', user.uid),
         where('clientId', '==', client.id),
         limit(1)
     );
