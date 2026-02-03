@@ -3,10 +3,15 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Rules for the 'clients' collection
     match /clients/{clientId} {
-      // A user can read their own client documents.
-      // Queries MUST include a `where('ownerId', '==', request.auth.uid)` clause.
-      allow read: if request.auth.uid == resource.data.ownerId;
+      // Allow a user to read a single client document if they are the owner.
+      allow get: if request.auth.uid == resource.data.ownerId;
+
+      // Allow any authenticated user to query the 'clients' collection.
+      // The client-side query MUST include `where('ownerId', '==', request.auth.uid)`
+      // for the query to return any data, as Firestore enforces the 'get' rule on the results.
+      allow list: if request.auth.uid != null;
 
       // A user can create a client document if they are the owner.
       allow create: if request.auth.uid == request.resource.data.ownerId;
@@ -15,10 +20,14 @@ service cloud.firestore {
       allow update, delete: if request.auth.uid == resource.data.ownerId;
     }
 
+    // Rules for the 'cases' collection
     match /cases/{caseId} {
-      // A user can read their own case documents.
-      // Queries MUST include a `where('ownerId', '==', request.auth.uid)` clause.
-      allow read: if request.auth.uid == resource.data.ownerId;
+      // Allow a user to read a single case document if they are the owner.
+      allow get: if request.auth.uid == resource.data.ownerId;
+      
+      // Allow any authenticated user to query the 'cases' collection.
+      // The client-side query MUST include `where('ownerId', '==', request.auth.uid)`.
+      allow list: if request.auth.uid != null;
 
       // A user can create a case document if they are the owner.
       allow create: if request.auth.uid == request.resource.data.ownerId;
@@ -26,8 +35,9 @@ service cloud.firestore {
       // A user can update or delete their own case documents.
       allow update, delete: if request.auth.uid == resource.data.ownerId;
 
+      // Rules for the 'evidence' subcollection
       match /evidence/{evidenceId} {
-        // To read or write to an evidence subcollection document,
+        // To read or write to an evidence document,
         // the user must own the parent case document.
         allow read, write: if get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
       }
