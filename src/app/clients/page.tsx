@@ -12,23 +12,81 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { PlusCircle } from 'lucide-react';
-import { useAuth, useCollection, useFirestore, useMemoFirebase, useUser } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { MoreHorizontal, PlusCircle, Trash2 } from 'lucide-react';
+import { useCollection, useFirestore, useMemoFirebase, useUser, deleteDocumentNonBlocking } from '@/firebase';
+import { collection, query, where, doc, getDocs, limit } from 'firebase/firestore';
 import { AddClientDialog } from '@/components/clients/add-client-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
+import type { Client } from '@/lib/mock-data';
+import { useToast } from '@/hooks/use-toast';
 
 export default function ClientsPage() {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false);
+  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [isCheckingCases, setIsCheckingCases] = useState(false);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
+  const { toast } = useToast();
 
   const clientsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(firestore, 'clients'), where('ownerId', '==', user.uid));
   }, [firestore, user]);
 
-  const { data: clients, isLoading } = useCollection(clientsQuery);
+  const { data: clients, isLoading } = useCollection<Client>(clientsQuery);
+
+  const handleDeleteRequest = async (client: Client) => {
+    setIsCheckingCases(true);
+    // Check if client has any associated cases
+    const casesQuery = query(
+        collection(firestore, 'cases'), 
+        where('clientId', '==', client.id),
+        limit(1)
+    );
+    const caseSnapshot = await getDocs(casesQuery);
+    
+    setIsCheckingCases(false);
+
+    if (!caseSnapshot.empty) {
+        toast({
+            variant: "destructive",
+            title: "Cannot Delete Client",
+            description: `${client.firstName} ${client.lastName} has one or more associated cases. Please reassign or delete the cases first.`,
+        });
+    } else {
+        setClientToDelete(client);
+    }
+  };
+
+  const confirmDelete = () => {
+    if (!clientToDelete) return;
+
+    const docRef = doc(firestore, 'clients', clientToDelete.id);
+    deleteDocumentNonBlocking(docRef);
+
+    toast({
+        title: "Client Deleted",
+        description: `${clientToDelete.firstName} ${clientToDelete.lastName} has been removed.`,
+    })
+
+    setClientToDelete(null);
+  };
 
   return (
     <AppShell>
@@ -55,6 +113,7 @@ export default function ClientsPage() {
                   <TableHead>Last Name</TableHead>
                   <TableHead>Email</TableHead>
                   <TableHead>Phone</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -64,6 +123,24 @@ export default function ClientsPage() {
                     <TableCell>{client.lastName}</TableCell>
                     <TableCell>{client.email}</TableCell>
                     <TableCell>{client.phone || 'N/A'}</TableCell>
+                    <TableCell className="text-right">
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" disabled={isCheckingCases}>
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleDeleteRequest(client)}
+                            className="text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
@@ -79,6 +156,25 @@ export default function ClientsPage() {
         </CardContent>
       </Card>
       <AddClientDialog open={isAddClientOpen} onOpenChange={setIsAddClientOpen} />
+
+      <AlertDialog open={!!clientToDelete} onOpenChange={() => setClientToDelete(null)}>
+        <AlertDialogContent>
+            <AlertDialogHeader>
+            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+            <AlertDialogDescription>
+                This action cannot be undone. This will permanently delete the client record for{" "}
+                <strong>{clientToDelete?.firstName} {clientToDelete?.lastName}</strong>.
+            </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">
+                Delete Client
+            </AlertDialogAction>
+            </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
     </AppShell>
   );
 }
