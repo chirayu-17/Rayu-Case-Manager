@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
@@ -13,7 +12,6 @@ import {
   Settings,
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
 const navLinks: NavLink[] = [
@@ -27,7 +25,6 @@ const navLinks: NavLink[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const logo = PlaceHolderImages.find(p => p.id === 'sidebar-logo-icon');
 
   return (
     <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
@@ -35,15 +32,6 @@ export function Sidebar() {
         <Link href="/dashboard" className="block">
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
-            {logo && (
-              <Image 
-                src={logo.imageUrl}
-                alt={logo.description}
-                width={32}
-                height={32}
-                data-ai-hint={logo.imageHint}
-              />
-            )}
           </div>
           <p className="text-sm text-muted-foreground">
             Case Management System
