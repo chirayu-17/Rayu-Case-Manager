@@ -2,11 +2,61 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // WARNING: These rules are insecure and for diagnostic purposes only.
-    // They allow any authenticated user to read and write to the entire database.
-    // This is a temporary measure to unblock development.
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    
+    // Helper function to check if the requesting user is the owner of a document.
+    // It checks that the ownerId on the document matches the user's UID.
+    function isOwner(docData) {
+      // Defensively check if ownerId exists before comparing.
+      return 'ownerId' in docData && docData.ownerId == request.auth.uid;
+    }
+
+    // Helper function to check if the user is authenticated.
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // RULES FOR 'clients' COLLECTION
+    match /clients/{clientId} {
+      // Allow a user to get their own client document.
+      allow get: if isAuthenticated() && isOwner(resource.data);
+      
+      // Allow any authenticated user to query the collection. 
+      // The client app MUST apply 'where("ownerId", "==", auth.uid)' to secure this.
+      allow list: if isAuthenticated();
+
+      // Allow a user to create a client for themselves.
+      allow create: if isAuthenticated() && isOwner(request.resource.data);
+      
+      // Allow a user to update or delete their own client document.
+      allow update, delete: if isAuthenticated() && isOwner(resource.data);
+    }
+    
+    // RULES FOR 'cases' COLLECTION
+    match /cases/{caseId} {
+      // Allow a user to get their own case document.
+      allow get: if isAuthenticated() && isOwner(resource.data);
+      
+      // Allow any authenticated user to query the collection.
+      // The client app MUST apply 'where("ownerId", "==", auth.uid)' to secure this.
+      allow list: if isAuthenticated();
+      
+      // Allow a user to create a case for themselves.
+      allow create: if isAuthenticated() && isOwner(request.resource.data);
+      
+      // Allow a user to update or delete their own case document.
+      allow update, delete: if isAuthenticated() && isOwner(resource.data);
+
+      // RULES FOR 'evidence' SUBCOLLECTION
+      match /evidence/{evidenceId} {
+        // Function to check if the user owns the parent case document.
+        function isCaseOwner() {
+          let caseData = get(/databases/$(database)/documents/cases/$(caseId)).data;
+          return isOwner(caseData);
+        }
+        
+        // Allow full access to evidence if the user owns the parent case.
+        allow read, write: if isAuthenticated() && isCaseOwner();
+      }
     }
   }
 }
