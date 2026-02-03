@@ -5,10 +5,12 @@ service cloud.firestore {
 
     // /clients collection rules
     match /clients/{clientId} {
-      // A user can read, update, or delete their own client document.
-      // A user can also list (query) for clients as long as the query
-      // filters by their user ID.
-      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      // A user can read their own client document. This also requires
+      // list() queries to be filtered by ownerId.
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      
+      // A user can update or delete their own client document.
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
 
       // A user can create a client document if they set the ownerId to their own ID.
       allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
@@ -16,10 +18,12 @@ service cloud.firestore {
 
     // /cases collection rules
     match /cases/{caseId} {
-      // A user can read, update, or delete their own case document.
-      // A user can also list (query) for cases as long as the query
-      // filters by their user ID.
-      allow read, update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      // A user can read their own case document. This also requires
+      // list() queries to be filtered by ownerId.
+      allow read: if request.auth != null && request.auth.uid == resource.data.ownerId;
+      
+      // A user can update or delete their own case document.
+      allow update, delete: if request.auth != null && request.auth.uid == resource.data.ownerId;
 
       // A user can create a case document if they set the ownerId to their own ID.
       allow create: if request.auth != null && request.auth.uid == request.resource.data.ownerId;
