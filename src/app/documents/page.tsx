@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { Case } from '@/lib/mock-data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -21,12 +21,20 @@ export default function DocumentsPage() {
     if (!user) return null;
     return query(
       collection(firestore, 'cases'),
-      where('ownerId', '==', user.uid),
-      orderBy('createdAt', 'desc')
+      where('ownerId', '==', user.uid)
     );
   }, [firestore, user]);
 
   const { data: cases, isLoading: isLoadingCases } = useCollection<Case>(casesQuery);
+
+  const sortedCases = useMemo(() => {
+    if (!cases) return [];
+    return [...cases].sort((a, b) => {
+        const timeA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+        const timeB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+        return timeB - timeA; // Descending order
+    });
+  }, [cases]);
 
   const isLoading = isUserLoading || isLoadingCases;
 
@@ -46,9 +54,9 @@ export default function DocumentsPage() {
                   <Skeleton className="h-16 w-full" />
                   <Skeleton className="h-16 w-full" />
                 </div>
-              ) : cases && cases.length > 0 ? (
+              ) : sortedCases && sortedCases.length > 0 ? (
                 <div className="space-y-2 pr-4">
-                  {cases.map((caseItem) => (
+                  {sortedCases.map((caseItem) => (
                     <button
                       key={caseItem.id}
                       onClick={() => setSelectedCase(caseItem)}

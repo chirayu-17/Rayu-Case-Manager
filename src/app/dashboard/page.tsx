@@ -4,7 +4,7 @@ import { AppShell } from '@/components/shared/app-shell';
 import { StatCard } from '@/components/dashboard/stat-card';
 import { Briefcase, CalendarClock, Users } from 'lucide-react';
 import { useFirestore, useUser, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where, orderBy, limit } from 'firebase/firestore';
+import { collection, query, where } from 'firebase/firestore';
 import { RecentCasesTable } from '@/components/dashboard/recent-cases-table';
 import { useMemo, useState } from 'react';
 import { addDays, isWithinInterval } from 'date-fns';
@@ -34,12 +34,21 @@ export default function DashboardPage() {
     if (!user) return null;
     return query(
         collection(firestore, 'cases'),
-        where('ownerId', '==', user.uid),
-        orderBy('createdAt', 'desc'),
-        limit(5)
+        where('ownerId', '==', user.uid)
     );
   }, [firestore, user]);
   const { data: recentCases, isLoading: isLoadingRecentCases } = useCollection<Case>(recentCasesQuery);
+
+  const sortedRecentCases = useMemo(() => {
+    if (!recentCases) return null;
+    return [...recentCases]
+        .sort((a, b) => {
+            const timeA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+            const timeB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+            return timeB - timeA;
+        })
+        .slice(0, 5);
+  }, [recentCases]);
 
   const { upcomingHearingsCount } = useMemo(() => {
     if (!cases) return { upcomingHearingsCount: '...' };
@@ -93,7 +102,7 @@ export default function DashboardPage() {
 
         <div>
           <RecentCasesTable 
-            cases={recentCases} 
+            cases={sortedRecentCases} 
             isLoading={isLoadingRecentCases}
             onEdit={handleEditCase}
             onViewDetails={handleViewDetails}

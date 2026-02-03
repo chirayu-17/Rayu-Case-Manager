@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { useFirestore, useUser, useCollection, useMemoFirebase, deleteDocumentNonBlocking } from '@/firebase';
-import { collection, query, where, doc, orderBy } from 'firebase/firestore';
+import { collection, query, where, doc } from 'firebase/firestore';
 import { AddCaseDialog } from '@/components/cases/add-case-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Case } from '@/lib/mock-data';
@@ -54,13 +54,21 @@ export default function CasesPage() {
     if (!user) return null;
     return query(
         collection(firestore, 'cases'), 
-        where('ownerId', '==', user.uid),
-        orderBy('createdAt', 'desc')
+        where('ownerId', '==', user.uid)
     );
   }, [firestore, user]);
 
   const { data: cases, isLoading } = useCollection<Case>(casesQuery);
   
+  const sortedCases = useMemo(() => {
+    if (!cases) return [];
+    return [...cases].sort((a, b) => {
+        const timeA = a.createdAt?.toDate ? a.createdAt.toDate().getTime() : 0;
+        const timeB = b.createdAt?.toDate ? b.createdAt.toDate().getTime() : 0;
+        return timeB - timeA; // Descending order
+    });
+  }, [cases]);
+
   const handleViewDetails = (caseId: string) => {
     router.push(`/cases/${caseId}`);
   };
@@ -96,7 +104,7 @@ export default function CasesPage() {
               <Skeleton className="h-10 w-full" />
               <Skeleton className="h-10 w-full" />
             </div>
-          ) : cases && cases.length > 0 ? (
+          ) : sortedCases && sortedCases.length > 0 ? (
             <Table>
               <TableHeader>
                 <TableRow>
@@ -108,7 +116,7 @@ export default function CasesPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {cases.map((caseItem) => (
+                {sortedCases.map((caseItem) => (
                   <TableRow key={caseItem.id}>
                     <TableCell className="font-medium">{caseItem.clientAlias}</TableCell>
                     <TableCell className="max-w-xs truncate">{caseItem.offense}</TableCell>
