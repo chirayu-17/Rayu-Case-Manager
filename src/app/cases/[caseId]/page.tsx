@@ -107,7 +107,7 @@ export default function CaseDetailsPage() {
                       <FileText className="h-6 w-6 text-primary" />
                       <CardTitle>Evidence</CardTitle>
                   </div>
-                    <Button variant="outline" size="sm" onClick={() => router.push('/documents')}>
+                    <Button variant="outline" size="sm" onClick={() => router.push('/documents')} suppressHydrationWarning>
                       Manage
                       <ExternalLink className="ml-2 h-4 w-4" />
                   </Button>
