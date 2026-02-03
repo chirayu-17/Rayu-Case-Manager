@@ -5,35 +5,22 @@ service cloud.firestore {
 
     // Rules for the 'clients' collection
     match /clients/{clientId} {
-      // Allow a user to read a single client document if they are the owner.
-      // Defensively check for the existence of the ownerId field.
-      allow get: if 'ownerId' in resource.data && request.auth.uid == resource.data.ownerId;
-
-      // Allow any authenticated user to attempt a query on the 'clients' collection.
-      // Firestore's backend enforces the 'get' rule on the query results.
-      allow list: if request.auth.uid != null;
-
+      // A user can read, update, or delete their own client documents.
+      // This rule works for queries (list) as long as the query includes
+      // a `where('ownerId', '==', request.auth.uid)` clause.
+      allow read, update, delete: if request.auth.uid == resource.data.ownerId;
+      
       // A user can create a client document if they are the owner.
-      allow create: if 'ownerId' in request.resource.data && request.auth.uid == request.resource.data.ownerId;
-
-      // A user can update or delete their own client documents.
-      allow update, delete: if 'ownerId' in resource.data && request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth.uid == request.resource.data.ownerId;
     }
 
     // Rules for the 'cases' collection
     match /cases/{caseId} {
-      // Allow a user to read a single case document if they are the owner.
-      // Defensively check for the existence of the ownerId field.
-      allow get: if 'ownerId' in resource.data && request.auth.uid == resource.data.ownerId;
-      
-      // Allow any authenticated user to attempt a query on the 'cases' collection.
-      allow list: if request.auth.uid != null;
+      // A user can read, update, or delete their own case documents.
+      allow read, update, delete: if request.auth.uid == resource.data.ownerId;
 
       // A user can create a case document if they are the owner.
-      allow create: if 'ownerId' in request.resource.data && request.auth.uid == request.resource.data.ownerId;
-
-      // A user can update or delete their own case documents.
-      allow update, delete: if 'ownerId' in resource.data && request.auth.uid == resource.data.ownerId;
+      allow create: if request.auth.uid == request.resource.data.ownerId;
 
       // Rules for the 'evidence' subcollection
       match /evidence/{evidenceId} {
