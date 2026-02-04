@@ -46,6 +46,20 @@ export function PhoneSignInDialog({ open, onOpenChange }: PhoneSignInDialogProps
   const [isSubmitting, setIsSubmitting] = React.useState(false);
   const [confirmationResult, setConfirmationResult] = React.useState<ConfirmationResult | null>(null);
 
+  const phoneForm = useForm<z.infer<typeof phoneSchema>>({
+    resolver: zodResolver(phoneSchema),
+    defaultValues: {
+      phone: '',
+    },
+  });
+
+  const codeForm = useForm<z.infer<typeof codeSchema>>({
+    resolver: zodResolver(codeSchema),
+    defaultValues: {
+      code: '',
+    },
+  });
+
   // Setup reCAPTCHA
   React.useEffect(() => {
     if (!open || !auth) return;
