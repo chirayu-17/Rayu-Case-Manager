@@ -6,7 +6,7 @@ import {
   signInWithEmailAndPassword,
   FirebaseError,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
   updateProfile,
 } from 'firebase/auth';
 import { toast } from '@/hooks/use-toast';
@@ -53,20 +53,18 @@ export function initiateEmailSignUp(
   // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await'.
   createUserWithEmailAndPassword(authInstance, email, password)
     .then((userCredential) => {
-      if (userCredential.user) {
-        // After creating the user, update their profile. Do NOT await this.
-        updateProfile(userCredential.user, { displayName }).catch(
-          (profileError: FirebaseError) => {
-            // This is non-critical. The user is created, but the name update failed.
-            console.error('Error updating display name:', profileError);
-            toast({
-              variant: 'destructive',
-              title: 'Profile Update Failed',
-              description: 'Your account was created, but we could not set your display name.',
-            });
-          }
-        );
-      }
+      // After creating the user, update their profile. Do NOT await this.
+      updateProfile(userCredential.user, { displayName }).catch(
+        (profileError: FirebaseError) => {
+          // This is non-critical. The user is created, but the name update failed.
+          console.error('Error updating display name:', profileError);
+          toast({
+            variant: 'destructive',
+            title: 'Profile Update Failed',
+            description: 'Your account was created, but we could not set your display name.',
+          });
+        }
+      );
     })
     .catch((error: FirebaseError) => {
       toast({
@@ -94,8 +92,8 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
 /** Initiate Google sign-in (non-blocking). */
 export function initiateGoogleSignIn(authInstance: Auth): void {
   const provider = new GoogleAuthProvider();
-  // CRITICAL: Call signInWithPopup directly. Do NOT use 'await'.
-  signInWithPopup(authInstance, provider).catch((error: FirebaseError) => {
+  // Using redirect which is more robust than popup in some environments.
+  signInWithRedirect(authInstance, provider).catch((error: FirebaseError) => {
     toast({
       variant: 'destructive',
       title: 'Sign-in Failed',
