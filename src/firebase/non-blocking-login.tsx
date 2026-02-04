@@ -7,6 +7,7 @@ import {
   FirebaseError,
   GoogleAuthProvider,
   signInWithPopup,
+  updateProfile,
 } from 'firebase/auth';
 import { toast } from '@/hooks/use-toast';
 
@@ -43,17 +44,39 @@ export function initiateAnonymousSignIn(authInstance: Auth): void {
 }
 
 /** Initiate email/password sign-up (non-blocking). */
-export function initiateEmailSignUp(authInstance: Auth, email: string, password: string): void {
-  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await createUserWithEmailAndPassword(...)'.
-  createUserWithEmailAndPassword(authInstance, email, password).catch((error: FirebaseError) => {
-    toast({
-      variant: 'destructive',
-      title: 'Sign-up Failed',
-      description: getAuthErrorMessage(error),
+export function initiateEmailSignUp(
+  authInstance: Auth,
+  email: string,
+  password: string,
+  displayName: string
+): void {
+  // CRITICAL: Call createUserWithEmailAndPassword directly. Do NOT use 'await'.
+  createUserWithEmailAndPassword(authInstance, email, password)
+    .then((userCredential) => {
+      if (userCredential.user) {
+        // After creating the user, update their profile. Do NOT await this.
+        updateProfile(userCredential.user, { displayName }).catch(
+          (profileError: FirebaseError) => {
+            // This is non-critical. The user is created, but the name update failed.
+            console.error('Error updating display name:', profileError);
+            toast({
+              variant: 'destructive',
+              title: 'Profile Update Failed',
+              description: 'Your account was created, but we could not set your display name.',
+            });
+          }
+        );
+      }
+    })
+    .catch((error: FirebaseError) => {
+      toast({
+        variant: 'destructive',
+        title: 'Sign-up Failed',
+        description: getAuthErrorMessage(error),
+      });
     });
-  });
-  // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
 }
+
 
 /** Initiate email/password sign-in (non-blocking). */
 export function initiateEmailSignIn(authInstance: Auth, email: string, password: string): void {
