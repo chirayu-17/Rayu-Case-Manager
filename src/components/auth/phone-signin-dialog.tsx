@@ -79,8 +79,8 @@ export function PhoneSignInDialog({ open, onOpenChange }: PhoneSignInDialogProps
         }
     });
 
-    // Render the verifier
-    window.recaptchaVerifier.render();
+    // The render() method is not necessary for an invisible reCAPTCHA,
+    // as it's programmatically invoked when signInWithPhoneNumber is called.
 
   }, [open, auth, toast]);
   
