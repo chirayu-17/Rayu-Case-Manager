@@ -13,12 +13,8 @@ import { useToast } from '@/hooks/use-toast';
 import {
   initiateEmailSignIn,
   initiateEmailSignUp,
-  initiateGoogleSignIn,
 } from '@/firebase/non-blocking-login';
-import { useAuth, useFirestore, useUser } from '@/firebase';
-import { setDoc, doc } from 'firebase/firestore';
-import { Phone } from 'lucide-react';
-import { PhoneSignInDialog } from '@/components/auth/phone-signin-dialog';
+import { useAuth, useUser } from '@/firebase';
 
 export default function CloudWatchForm() {
   const [isTyping, setIsTyping] = useState(false);
@@ -28,7 +24,6 @@ export default function CloudWatchForm() {
   const router = useRouter();
   const { toast } = useToast();
   const auth = useAuth();
-  const firestore = useFirestore();
   const { user, isUserLoading } = useUser();
 
   const [signInEmail, setSignInEmail] = useState('');
@@ -36,7 +31,6 @@ export default function CloudWatchForm() {
   const [signUpName, setSignUpName] = useState('');
   const [signUpEmail, setSignUpEmail] = useState('');
   const [signUpPassword, setSignUpPassword] = useState('');
-  const [isPhoneSignInOpen, setIsPhoneSignInOpen] = useState(false);
 
   const loginCloudImage = PlaceHolderImages.find((p) => p.id === 'login-cloud');
 
@@ -97,16 +91,6 @@ export default function CloudWatchForm() {
     initiateEmailSignUp(auth, signUpEmail, signUpPassword, signUpName);
   };
 
-  const handleGoogleSignIn = (e: React.MouseEvent) => {
-    e.preventDefault();
-    initiateGoogleSignIn(auth);
-  };
-
-  const handlePhoneSignIn = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setIsPhoneSignInOpen(true);
-  };
-
   if (isUserLoading) {
     return (
         <div className="flex items-center justify-center min-h-screen">
@@ -146,8 +130,7 @@ export default function CloudWatchForm() {
                 style={{
                   top: 60,
                   left: idx === 0 ? 80 : 150,
-                  width: 28,
-                  height: isTyping
+                  width: isTyping
                     ? 4 // fully closed when typing password
                     : blink
                     ? 6 // temporary blink
@@ -210,23 +193,6 @@ export default function CloudWatchForm() {
                   Sign In
                 </Button>
               </form>
-              <div className="flex items-center gap-4 my-6 text-xs text-muted-foreground uppercase">
-                  <div className="flex-1 border-t"></div>
-                  Or continue with
-                  <div className="flex-1 border-t"></div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" onClick={handleGoogleSignIn} suppressHydrationWarning>
-                      <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4">
-                          <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.08-2.58 2.26-4.8 2.26-5.72 0-10.32-4.6-10.32-10.32s4.6-10.32 10.32-10.32c3.3 0 5.39 1.28 6.62 2.44l2.52-2.44C20.24.28 17.08 0 12.48 0 5.6 0 0 5.6 0 12.48s5.6 12.48 12.48 12.48c6.96 0 11.92-4.8 11.92-12.16 0-.84-.08-1.52-.2-2.24Z" fill="currentColor"/>
-                      </svg>
-                      Google
-                  </Button>
-                  <Button variant="outline" onClick={handlePhoneSignIn} suppressHydrationWarning>
-                      <Phone className="mr-2 h-4 w-4" />
-                      Phone
-                  </Button>
-              </div>
             </TabsContent>
             <TabsContent value="signup">
               <form
@@ -282,28 +248,10 @@ export default function CloudWatchForm() {
                   Sign Up
                 </Button>
               </form>
-              <div className="flex items-center gap-4 my-6 text-xs text-muted-foreground uppercase">
-                  <div className="flex-1 border-t"></div>
-                  Or continue with
-                  <div className="flex-1 border-t"></div>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                  <Button variant="outline" onClick={handleGoogleSignIn} suppressHydrationWarning>
-                      <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="mr-2 h-4 w-4">
-                          <path d="M12.48 10.92v3.28h7.84c-.24 1.84-.85 3.18-1.73 4.1-1.02 1.08-2.58 2.26-4.8 2.26-5.72 0-10.32-4.6-10.32-10.32s4.6-10.32 10.32-10.32c3.3 0 5.39 1.28 6.62 2.44l2.52-2.44C20.24.28 17.08 0 12.48 0 5.6 0 0 5.6 0 12.48s5.6 12.48 12.48 12.48c6.96 0 11.92-4.8 11.92-12.16 0-.84-.08-1.52-.2-2.24Z" fill="currentColor"/>
-                      </svg>
-                      Google
-                  </Button>
-                  <Button variant="outline" onClick={handlePhoneSignIn} suppressHydrationWarning>
-                      <Phone className="mr-2 h-4 w-4" />
-                      Phone
-                  </Button>
-              </div>
             </TabsContent>
           </Tabs>
         </div>
       </div>
-      <PhoneSignInDialog open={isPhoneSignInOpen} onOpenChange={setIsPhoneSignInOpen} />
     </>
   );
 }

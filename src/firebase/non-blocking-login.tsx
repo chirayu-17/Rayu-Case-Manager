@@ -5,8 +5,6 @@ import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   FirebaseError,
-  GoogleAuthProvider,
-  signInWithRedirect,
   updateProfile,
 } from 'firebase/auth';
 import { toast } from '@/hooks/use-toast';
@@ -87,17 +85,4 @@ export function initiateEmailSignIn(authInstance: Auth, email: string, password:
     });
   });
   // Code continues immediately. Auth state change is handled by onAuthStateChanged listener.
-}
-
-/** Initiate Google sign-in (non-blocking). */
-export function initiateGoogleSignIn(authInstance: Auth): void {
-  const provider = new GoogleAuthProvider();
-  // Using redirect which is more robust than popup in some environments.
-  signInWithRedirect(authInstance, provider).catch((error: FirebaseError) => {
-    toast({
-      variant: 'destructive',
-      title: 'Sign-in Failed',
-      description: getAuthErrorMessage(error),
-    });
-  });
 }

@@ -121,9 +121,7 @@
   },
   "auth": {
     "providers": [
-      "password",
-      "google.com",
-      "phone"
+      "password"
     ]
   },
   "firestore": {
