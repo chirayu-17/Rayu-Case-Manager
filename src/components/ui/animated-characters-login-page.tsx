@@ -4,7 +4,14 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth, useUser } from "@/firebase";
-import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithRedirect, type FirebaseError } from "firebase/auth";
+import {
+  signInWithEmailAndPassword,
+  GoogleAuthProvider,
+  signInWithRedirect,
+  type FirebaseError,
+  createUserWithEmailAndPassword,
+  updateProfile,
+} from "firebase/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -175,7 +182,10 @@ const EyeBall = ({
 };
 
 function LoginPage() {
+  const [isSignUp, setIsSignUp] = useState(false);
+  const [name, setName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -329,13 +339,34 @@ function LoginPage() {
     }
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
     setIsLoading(true);
 
     try {
       await signInWithEmailAndPassword(auth, email, password);
+    } catch (e: any) {
+      setError(getAuthErrorMessage(e));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setError("");
+    setIsLoading(true);
+
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await updateProfile(userCredential.user, {
+        displayName: name,
+      });
     } catch (e: any) {
       setError(getAuthErrorMessage(e));
     } finally {
@@ -370,55 +401,55 @@ function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-20 flex items-end justify-center h-[500px]">
+        <div className="relative z-20 flex items-end justify-center h-[700px]">
           {/* Cartoon Characters */}
-          <div className="relative" style={{ width: '550px', height: '400px' }}>
+          <div className="relative" style={{ width: '825px', height: '600px' }}>
             {/* Purple tall rectangle character - Back layer */}
             <div
               ref={purpleRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '70px',
-                width: '180px',
-                height: (isTyping || (password.length > 0 && !showPassword)) ? '440px' : '400px',
+                left: '105px',
+                width: '270px',
+                height: (isTyping || (password.length > 0 && !showPassword)) ? '660px' : '600px',
                 backgroundColor: '#6C3FF5',
-                borderRadius: '10px 10px 0 0',
+                borderRadius: '15px 15px 0 0',
                 zIndex: 1,
                 transform: (password.length > 0 && showPassword)
                   ? `skewX(0deg)`
                   : (isTyping || (password.length > 0 && !showPassword))
-                    ? `skewX(${(purplePos.bodySkew || 0) - 12}deg) translateX(40px)`
+                    ? `skewX(${(purplePos.bodySkew || 0) - 12}deg) translateX(60px)`
                     : `skewX(${purplePos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
               }}
             >
               {/* Eyes */}
               <div
-                className="absolute flex gap-8 transition-all duration-700 ease-in-out"
+                className="absolute flex gap-12 transition-all duration-700 ease-in-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `${20}px` : isLookingAtEachOther ? `${55}px` : `${45 + purplePos.faceX}px`,
-                  top: (password.length > 0 && showPassword) ? `${35}px` : isLookingAtEachOther ? `${65}px` : `${40 + purplePos.faceY}px`,
+                  left: (password.length > 0 && showPassword) ? `30px` : isLookingAtEachOther ? `82.5px` : `${67.5 + purplePos.faceX}px`,
+                  top: (password.length > 0 && showPassword) ? `52.5px` : isLookingAtEachOther ? `97.5px` : `${60 + purplePos.faceY}px`,
                 }}
               >
                 <EyeBall
-                  size={18}
-                  pupilSize={7}
-                  maxDistance={5}
+                  size={27}
+                  pupilSize={10.5}
+                  maxDistance={7.5}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isPurpleBlinking}
-                  forceLookX={(password.length > 0 && showPassword) ? (isPurplePeeking ? 4 : -4) : isLookingAtEachOther ? 3 : undefined}
-                  forceLookY={(password.length > 0 && showPassword) ? (isPurplePeeking ? 5 : -4) : isLookingAtEachOther ? 4 : undefined}
+                  forceLookX={(password.length > 0 && showPassword) ? (isPurplePeeking ? 6 : -6) : isLookingAtEachOther ? 4.5 : undefined}
+                  forceLookY={(password.length > 0 && showPassword) ? (isPurplePeeking ? 7.5 : -6) : isLookingAtEachOther ? 6 : undefined}
                 />
                 <EyeBall
-                  size={18}
-                  pupilSize={7}
-                  maxDistance={5}
+                  size={27}
+                  pupilSize={10.5}
+                  maxDistance={7.5}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isPurpleBlinking}
-                  forceLookX={(password.length > 0 && showPassword) ? (isPurplePeeking ? 4 : -4) : isLookingAtEachOther ? 3 : undefined}
-                  forceLookY={(password.length > 0 && showPassword) ? (isPurplePeeking ? 5 : -4) : isLookingAtEachOther ? 4 : undefined}
+                  forceLookX={(password.length > 0 && showPassword) ? (isPurplePeeking ? 6 : -6) : isLookingAtEachOther ? 4.5 : undefined}
+                  forceLookY={(password.length > 0 && showPassword) ? (isPurplePeeking ? 7.5 : -6) : isLookingAtEachOther ? 6 : undefined}
                 />
               </div>
             </div>
@@ -428,16 +459,16 @@ function LoginPage() {
               ref={blackRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '240px',
-                width: '120px',
-                height: '310px',
+                left: '360px',
+                width: '180px',
+                height: '465px',
                 backgroundColor: '#2D2D2D',
-                borderRadius: '8px 8px 0 0',
+                borderRadius: '12px 12px 0 0',
                 zIndex: 2,
                 transform: (password.length > 0 && showPassword)
                   ? `skewX(0deg)`
                   : isLookingAtEachOther
-                    ? `skewX(${(blackPos.bodySkew || 0) * 1.5 + 10}deg) translateX(20px)`
+                    ? `skewX(${(blackPos.bodySkew || 0) * 1.5 + 10}deg) translateX(30px)`
                     : (isTyping || (password.length > 0 && !showPassword))
                       ? `skewX(${(blackPos.bodySkew || 0) * 1.5}deg)`
                       : `skewX(${blackPos.bodySkew || 0}deg)`,
@@ -446,31 +477,31 @@ function LoginPage() {
             >
               {/* Eyes */}
               <div
-                className="absolute flex gap-6 transition-all duration-700 ease-in-out"
+                className="absolute flex gap-9 transition-all duration-700 ease-in-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `${10}px` : isLookingAtEachOther ? `${32}px` : `${26 + blackPos.faceX}px`,
-                  top: (password.length > 0 && showPassword) ? `${28}px` : isLookingAtEachOther ? `${12}px` : `${32 + blackPos.faceY}px`,
+                  left: (password.length > 0 && showPassword) ? `15px` : isLookingAtEachOther ? `48px` : `${39 + blackPos.faceX}px`,
+                  top: (password.length > 0 && showPassword) ? `42px` : isLookingAtEachOther ? `18px` : `${48 + blackPos.faceY}px`,
                 }}
               >
                 <EyeBall
-                  size={16}
-                  pupilSize={6}
-                  maxDistance={4}
+                  size={24}
+                  pupilSize={9}
+                  maxDistance={6}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isBlackBlinking}
-                  forceLookX={(password.length > 0 && showPassword) ? -4 : isLookingAtEachOther ? 0 : undefined}
-                  forceLookY={(password.length > 0 && showPassword) ? -4 : isLookingAtEachOther ? -4 : undefined}
+                  forceLookX={(password.length > 0 && showPassword) ? -6 : isLookingAtEachOther ? 0 : undefined}
+                  forceLookY={(password.length > 0 && showPassword) ? -6 : isLookingAtEachOther ? -6 : undefined}
                 />
                 <EyeBall
-                  size={16}
-                  pupilSize={6}
-                  maxDistance={4}
+                  size={24}
+                  pupilSize={9}
+                  maxDistance={6}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isBlackBlinking}
-                  forceLookX={(password.length > 0 && showPassword) ? -4 : isLookingAtEachOther ? 0 : undefined}
-                  forceLookY={(password.length > 0 && showPassword) ? -4 : isLookingAtEachOther ? -4 : undefined}
+                  forceLookX={(password.length > 0 && showPassword) ? -6 : isLookingAtEachOther ? 0 : undefined}
+                  forceLookY={(password.length > 0 && showPassword) ? -6 : isLookingAtEachOther ? -6 : undefined}
                 />
               </div>
             </div>
@@ -481,25 +512,25 @@ function LoginPage() {
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
                 left: '0px',
-                width: '240px',
-                height: '200px',
+                width: '360px',
+                height: '300px',
                 zIndex: 3,
                 backgroundColor: '#FF9B6B',
-                borderRadius: '120px 120px 0 0',
+                borderRadius: '180px 180px 0 0',
                 transform: (password.length > 0 && showPassword) ? `skewX(0deg)` : `skewX(${orangePos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
               }}
             >
               {/* Eyes - just pupils, no white */}
               <div
-                className="absolute flex gap-8 transition-all duration-200 ease-out"
+                className="absolute flex gap-12 transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `${50}px` : `${82 + (orangePos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `${85}px` : `${90 + (orangePos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `75px` : `${123 + (orangePos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `127.5px` : `${135 + (orangePos.faceY || 0)}px`,
                 }}
               >
-                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
-                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={18} maxDistance={7.5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -7.5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -6 : undefined} />
+                <Pupil size={18} maxDistance={7.5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -7.5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -6 : undefined} />
               </div>
             </div>
 
@@ -508,11 +539,11 @@ function LoginPage() {
               ref={yellowRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '310px',
-                width: '140px',
-                height: '230px',
+                left: '465px',
+                width: '210px',
+                height: '345px',
                 backgroundColor: '#E8D754',
-                borderRadius: '70px 70px 0 0',
+                borderRadius: '105px 105px 0 0',
                 zIndex: 4,
                 transform: (password.length > 0 && showPassword) ? `skewX(0deg)` : `skewX(${yellowPos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
@@ -520,26 +551,27 @@ function LoginPage() {
             >
               {/* Eyes - just pupils, no white */}
               <div
-                className="absolute flex gap-6 transition-all duration-200 ease-out"
+                className="absolute flex gap-9 transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `${20}px` : `${52 + (yellowPos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `${35}px` : `${40 + (yellowPos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `30px` : `${78 + (yellowPos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `52.5px` : `${60 + (yellowPos.faceY || 0)}px`,
                 }}
               >
-                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
-                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={18} maxDistance={7.5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -7.5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -6 : undefined} />
+                <Pupil size={18} maxDistance={7.5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -7.5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -6 : undefined} />
               </div>
               {/* Horizontal line for mouth */}
               <div
-                className="absolute w-20 h-[4px] bg-[#2D2D2D] rounded-full transition-all duration-200 ease-out"
+                className="absolute w-[120px] h-[6px] bg-[#2D2D2D] rounded-full transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `${10}px` : `${40 + (yellowPos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `${88}px` : `${88 + (yellowPos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `15px` : `${60 + (yellowPos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `132px` : `${132 + (yellowPos.faceY || 0)}px`,
                 }}
               />
             </div>
           </div>
         </div>
+
 
         <div className="relative z-20 flex items-center gap-8 text-sm text-primary-foreground/60">
           <a href="#" className="hover:text-primary-foreground transition-colors">
@@ -572,12 +604,29 @@ function LoginPage() {
 
           {/* Header */}
           <div className="text-center mb-10">
-            <h1 className="text-3xl font-bold tracking-tight mb-2">Welcome back!</h1>
-            <p className="text-muted-foreground text-sm">Please enter your details</p>
+            <h1 className="text-3xl font-bold tracking-tight mb-2">{isSignUp ? "Create an Account" : "Welcome back!"}</h1>
+            <p className="text-muted-foreground text-sm">{isSignUp ? "Let's get you started." : "Please enter your details"}</p>
           </div>
 
           {/* Login Form */}
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={isSignUp ? handleSignUp : handleSignIn} className="space-y-5">
+            {isSignUp && (
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-sm font-medium">Full Name</Label>
+                <Input
+                  id="name"
+                  type="text"
+                  placeholder="John Doe"
+                  value={name}
+                  autoComplete="name"
+                  onChange={(e) => setName(e.target.value)}
+                  onFocus={() => setIsTyping(true)}
+                  onBlur={() => setIsTyping(false)}
+                  required
+                  className="h-12 bg-background border-border/60 focus:border-primary"
+                />
+              </div>
+            )}
             <div className="space-y-2">
               <Label htmlFor="email" className="text-sm font-medium">Email</Label>
               <Input
@@ -619,24 +668,45 @@ function LoginPage() {
                 </button>
               </div>
             </div>
-
-            <div className="flex items-center justify-between">
-              <div className="flex items-center space-x-2">
-                <Checkbox id="remember" />
-                <Label
-                  htmlFor="remember"
-                  className="text-sm font-normal cursor-pointer"
-                >
-                  Remember for 30 days
-                </Label>
+            
+            {isSignUp && (
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password" className="text-sm font-medium">Confirm Password</Label>
+                <div className="relative">
+                  <Input
+                    id="confirm-password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    className="h-12 pr-10 bg-background border-border/60 focus:border-primary"
+                  />
+                </div>
               </div>
-              <a
-                href="#"
-                className="text-sm text-primary hover:underline font-medium"
-              >
-                Forgot password?
-              </a>
-            </div>
+            )}
+
+
+            {!isSignUp && (
+                <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-2">
+                    <Checkbox id="remember" />
+                    <Label
+                    htmlFor="remember"
+                    className="text-sm font-normal cursor-pointer"
+                    >
+                    Remember for 30 days
+                    </Label>
+                </div>
+                <a
+                    href="#"
+                    className="text-sm text-primary hover:underline font-medium"
+                >
+                    Forgot password?
+                </a>
+                </div>
+            )}
+
 
             {error && (
               <div className="p-3 text-sm text-red-400 bg-red-950/20 border border-red-900/30 rounded-lg">
@@ -650,7 +720,7 @@ function LoginPage() {
               size="lg"
               disabled={isLoading}
             >
-              {isLoading ? "Signing in..." : "Log in"}
+              {isLoading ? (isSignUp ? 'Creating Account...' : 'Signing in...') : (isSignUp ? 'Sign Up' : 'Log in')}
             </Button>
           </form>
 
@@ -669,10 +739,10 @@ function LoginPage() {
 
           {/* Sign Up Link */}
           <div className="text-center text-sm text-muted-foreground mt-8">
-            Don't have an account?{" "}
-            <a href="#" className="text-foreground font-medium hover:underline">
-              Sign Up
-            </a>
+            {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
+            <button onClick={() => { setIsSignUp(!isSignUp); setError(''); }} className="text-foreground font-medium hover:underline">
+                {isSignUp ? "Sign In" : "Sign Up"}
+            </button>
           </div>
         </div>
       </div>
