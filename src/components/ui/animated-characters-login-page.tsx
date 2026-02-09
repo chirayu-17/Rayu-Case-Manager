@@ -597,8 +597,8 @@ function LoginPage() {
 
           {/* Header */}
           <div className="text-center mb-10">
-            <h1 className="text-3xl font-bold tracking-tight mb-2">{isSignUp ? "Create an Account" : "Welcome back!"}</h1>
-            <p className="text-muted-foreground text-sm">{isSignUp ? "Let's get you started." : "Please enter your details"}</p>
+            <h1 className="text-3xl font-bold tracking-tight mb-2">{isSignUp ? "Create an Account" : "Sign In"}</h1>
+            <p className="text-muted-foreground text-sm">{isSignUp ? "Let's get you started." : "to RayuSH Case Manager"}</p>
           </div>
 
           {/* Login Form */}
