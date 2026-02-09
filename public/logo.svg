@@ -1,0 +1,11 @@
+<svg width="250" height="60" viewBox="0 0 250 60" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&amp;display=swap');
+    </style>
+  </defs>
+  <g fill="black">
+    <path d="M22.8,3.3 L26.3,12.3 L35,15 L26.3,17.7 L22.8,26.7 L19.3,17.7 L10.6,15 L19.3,12.3 L22.8,3.3Z" stroke="black" stroke-width="2" stroke-linejoin="round" transform="translate(-10, 10) scale(0.8)"/>
+    <text x="45" y="42" font-family="'Playfair Display', serif" font-size="40" font-weight="900">RayuSH</text>
+  </g>
+</svg>

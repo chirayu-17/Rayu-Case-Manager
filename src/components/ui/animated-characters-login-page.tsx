@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Eye, EyeOff, Mail, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
+import MetallicPaint from './MetallicPaint';
 
 interface PupilProps {
   size?: number;
@@ -360,12 +361,31 @@ function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Left Content Section */}
       <div className="relative hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary/90 via-primary to-primary/80 p-12 text-primary-foreground">
-        <div className="relative z-20">
-          <div className="flex items-center gap-2 text-lg font-semibold">
-            <div className="size-8 rounded-lg bg-primary-foreground/10 backdrop-blur-sm flex items-center justify-center">
-              <Sparkles className="size-4" />
-            </div>
-            <span>RayuSH</span>
+      <div className="relative z-20">
+          <div style={{ width: '250px', height: '60px' }}>
+            <MetallicPaint
+              imageSrc="/logo.svg"
+              seed={42}
+              scale={4}
+              patternSharpness={1}
+              noiseScale={0.5}
+              speed={0.3}
+              liquid={0.75}
+              mouseAnimation={true}
+              brightness={2}
+              contrast={0.5}
+              refraction={0.01}
+              blur={0.015}
+              chromaticSpread={2}
+              fresnel={1}
+              angle={0}
+              waveAmplitude={1}
+              distortion={1}
+              contour={0.2}
+              lightColor="#ffffff"
+              darkColor="#000000"
+              tintColor="#feb3ff"
+            />
           </div>
         </div>
 
