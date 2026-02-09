@@ -1,7 +1,11 @@
-"use client";
+'use client';
 
-import { Component } from "@/components/ui/animated-characters-login-page";
+import { LoginForm } from '@/components/auth/login-form';
 
 export default function LoginPage() {
-  return <Component />;
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <LoginForm />
+    </div>
+  );
 }
