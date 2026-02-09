@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -10,7 +11,6 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Eye, EyeOff, Mail, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import MetallicPaint from './MetallicPaint';
 
 interface PupilProps {
   size?: number;
@@ -361,68 +361,49 @@ function LoginPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       {/* Left Content Section */}
       <div className="relative hidden lg:flex flex-col justify-between bg-gradient-to-br from-primary/90 via-primary to-primary/80 p-12 text-primary-foreground">
-      <div className="relative z-20">
-          <div style={{ width: '250px', height: '60px' }}>
-            <MetallicPaint
-              imageSrc="/logo.svg"
-              seed={42}
-              scale={4}
-              patternSharpness={1}
-              noiseScale={0.5}
-              speed={0.3}
-              liquid={0.75}
-              mouseAnimation={true}
-              brightness={2}
-              contrast={0.5}
-              refraction={0.01}
-              blur={0.015}
-              chromaticSpread={2}
-              fresnel={1}
-              angle={0}
-              waveAmplitude={1}
-              distortion={1}
-              contour={0.2}
-              lightColor="#ffffff"
-              darkColor="#000000"
-              tintColor="#feb3ff"
-            />
+        <div className="relative z-20">
+          <div className="flex items-center gap-2 text-lg font-semibold">
+            <div className="size-8 rounded-lg bg-primary-foreground/10 backdrop-blur-sm flex items-center justify-center">
+              <Sparkles className="size-4" />
+            </div>
+            <span>RayuSH</span>
           </div>
         </div>
 
-        <div className="relative z-20 flex items-end justify-center h-[750px]">
+        <div className="relative z-20 flex items-end justify-center h-[500px]">
           {/* Cartoon Characters */}
-          <div className="relative" style={{ width: '825px', height: '600px' }}>
+          <div className="relative" style={{ width: '550px', height: '400px' }}>
             {/* Purple tall rectangle character - Back layer */}
             <div
               ref={purpleRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '105px',
-                width: '270px',
-                height: (isTyping || (password.length > 0 && !showPassword)) ? '660px' : '600px',
+                left: '70px',
+                width: '180px',
+                height: (isTyping || (password.length > 0 && !showPassword)) ? '440px' : '400px',
                 backgroundColor: '#6C3FF5',
-                borderRadius: '12px 12px 0 0',
+                borderRadius: '10px 10px 0 0',
                 zIndex: 1,
                 transform: (password.length > 0 && showPassword)
                   ? `skewX(0deg)`
                   : (isTyping || (password.length > 0 && !showPassword))
-                    ? `skewX(${(purplePos.bodySkew || 0) - 12}deg) translateX(48px)`
+                    ? `skewX(${(purplePos.bodySkew || 0) - 12}deg) translateX(40px)`
                     : `skewX(${purplePos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
               }}
             >
               {/* Eyes */}
               <div
-                className="absolute flex gap-12"
+                className="absolute flex gap-8 transition-all duration-700 ease-in-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `30px` : isLookingAtEachOther ? `83px` : `${68 + purplePos.faceX}px`,
-                  top: (password.length > 0 && showPassword) ? `53px` : isLookingAtEachOther ? `98px` : `${60 + purplePos.faceY}px`,
+                  left: (password.length > 0 && showPassword) ? `${20}px` : isLookingAtEachOther ? `${55}px` : `${45 + purplePos.faceX}px`,
+                  top: (password.length > 0 && showPassword) ? `${35}px` : isLookingAtEachOther ? `${65}px` : `${40 + purplePos.faceY}px`,
                 }}
               >
                 <EyeBall
-                  size={27}
-                  pupilSize={11}
-                  maxDistance={8}
+                  size={18}
+                  pupilSize={7}
+                  maxDistance={5}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isPurpleBlinking}
@@ -430,9 +411,9 @@ function LoginPage() {
                   forceLookY={(password.length > 0 && showPassword) ? (isPurplePeeking ? 5 : -4) : isLookingAtEachOther ? 4 : undefined}
                 />
                 <EyeBall
-                  size={27}
-                  pupilSize={11}
-                  maxDistance={8}
+                  size={18}
+                  pupilSize={7}
+                  maxDistance={5}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isPurpleBlinking}
@@ -447,16 +428,16 @@ function LoginPage() {
               ref={blackRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '360px',
-                width: '180px',
-                height: '465px',
+                left: '240px',
+                width: '120px',
+                height: '310px',
                 backgroundColor: '#2D2D2D',
-                borderRadius: '10px 10px 0 0',
+                borderRadius: '8px 8px 0 0',
                 zIndex: 2,
                 transform: (password.length > 0 && showPassword)
                   ? `skewX(0deg)`
                   : isLookingAtEachOther
-                    ? `skewX(${(blackPos.bodySkew || 0) * 1.5 + 10}deg) translateX(24px)`
+                    ? `skewX(${(blackPos.bodySkew || 0) * 1.5 + 10}deg) translateX(20px)`
                     : (isTyping || (password.length > 0 && !showPassword))
                       ? `skewX(${(blackPos.bodySkew || 0) * 1.5}deg)`
                       : `skewX(${blackPos.bodySkew || 0}deg)`,
@@ -465,16 +446,16 @@ function LoginPage() {
             >
               {/* Eyes */}
               <div
-                className="absolute flex gap-9"
+                className="absolute flex gap-6 transition-all duration-700 ease-in-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `15px` : isLookingAtEachOther ? `48px` : `${39 + blackPos.faceX}px`,
-                  top: (password.length > 0 && showPassword) ? `42px` : isLookingAtEachOther ? `18px` : `${48 + blackPos.faceY}px`,
+                  left: (password.length > 0 && showPassword) ? `${10}px` : isLookingAtEachOther ? `${32}px` : `${26 + blackPos.faceX}px`,
+                  top: (password.length > 0 && showPassword) ? `${28}px` : isLookingAtEachOther ? `${12}px` : `${32 + blackPos.faceY}px`,
                 }}
               >
                 <EyeBall
-                  size={24}
-                  pupilSize={9}
-                  maxDistance={6}
+                  size={16}
+                  pupilSize={6}
+                  maxDistance={4}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isBlackBlinking}
@@ -482,9 +463,9 @@ function LoginPage() {
                   forceLookY={(password.length > 0 && showPassword) ? -4 : isLookingAtEachOther ? -4 : undefined}
                 />
                 <EyeBall
-                  size={24}
-                  pupilSize={9}
-                  maxDistance={6}
+                  size={16}
+                  pupilSize={6}
+                  maxDistance={4}
                   eyeColor="white"
                   pupilColor="#2D2D2D"
                   isBlinking={isBlackBlinking}
@@ -500,25 +481,25 @@ function LoginPage() {
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
                 left: '0px',
-                width: '360px',
-                height: '300px',
+                width: '240px',
+                height: '200px',
                 zIndex: 3,
                 backgroundColor: '#FF9B6B',
-                borderRadius: '180px 180px 0 0',
+                borderRadius: '120px 120px 0 0',
                 transform: (password.length > 0 && showPassword) ? `skewX(0deg)` : `skewX(${orangePos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
               }}
             >
               {/* Eyes - just pupils, no white */}
               <div
-                className="absolute flex gap-12"
+                className="absolute flex gap-8 transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `75px` : `${123 + (orangePos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `128px` : `${135 + (orangePos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `${50}px` : `${82 + (orangePos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `${85}px` : `${90 + (orangePos.faceY || 0)}px`,
                 }}
               >
-                <Pupil size={18} maxDistance={8} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
-                <Pupil size={18} maxDistance={8} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
               </div>
             </div>
 
@@ -527,11 +508,11 @@ function LoginPage() {
               ref={yellowRef}
               className="absolute bottom-0 transition-all duration-700 ease-in-out"
               style={{
-                left: '465px',
-                width: '210px',
-                height: '345px',
+                left: '310px',
+                width: '140px',
+                height: '230px',
                 backgroundColor: '#E8D754',
-                borderRadius: '105px 105px 0 0',
+                borderRadius: '70px 70px 0 0',
                 zIndex: 4,
                 transform: (password.length > 0 && showPassword) ? `skewX(0deg)` : `skewX(${yellowPos.bodySkew || 0}deg)`,
                 transformOrigin: 'bottom center',
@@ -539,21 +520,21 @@ function LoginPage() {
             >
               {/* Eyes - just pupils, no white */}
               <div
-                className="absolute flex gap-9"
+                className="absolute flex gap-6 transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `30px` : `${78 + (yellowPos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `53px` : `${60 + (yellowPos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `${20}px` : `${52 + (yellowPos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `${35}px` : `${40 + (yellowPos.faceY || 0)}px`,
                 }}
               >
-                <Pupil size={18} maxDistance={8} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
-                <Pupil size={18} maxDistance={8} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
+                <Pupil size={12} maxDistance={5} pupilColor="#2D2D2D" forceLookX={(password.length > 0 && showPassword) ? -5 : undefined} forceLookY={(password.length > 0 && showPassword) ? -4 : undefined} />
               </div>
               {/* Horizontal line for mouth */}
               <div
-                className="absolute w-32 h-[6px] bg-[#2D2D2D] rounded-full"
+                className="absolute w-20 h-[4px] bg-[#2D2D2D] rounded-full transition-all duration-200 ease-out"
                 style={{
-                  left: (password.length > 0 && showPassword) ? `15px` : `${60 + (yellowPos.faceX || 0)}px`,
-                  top: (password.length > 0 && showPassword) ? `132px` : `${132 + (yellowPos.faceY || 0)}px`,
+                  left: (password.length > 0 && showPassword) ? `${10}px` : `${40 + (yellowPos.faceX || 0)}px`,
+                  top: (password.length > 0 && showPassword) ? `${88}px` : `${88 + (yellowPos.faceY || 0)}px`,
                 }}
               />
             </div>
@@ -700,3 +681,5 @@ function LoginPage() {
 }
 
 export const Component = LoginPage;
+
+    
