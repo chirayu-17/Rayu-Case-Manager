@@ -257,7 +257,7 @@ function LoginPage() {
       setIsLookingAtEachOther(true);
       const timer = setTimeout(() => {
         setIsLookingAtEachOther(false);
-      }, 800); // Look at each other for 1.5 seconds, then back to tracking mouse
+      }, 800); // Look at each other for 1.5 seconds, then back to mouse
       return () => clearTimeout(timer);
     } else {
       setIsLookingAtEachOther(false);
