@@ -16,6 +16,7 @@ import { ChangePasswordDialog } from '@/components/settings/change-password-dial
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import SkyToggle from '@/components/ui/sky-toggle';
 import { StarButton } from '@/components/ui/star-button';
+import { ShimmerButton } from '@/components/ui/shimmer-button';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -156,10 +157,12 @@ export default function SettingsPage() {
                 </p>
             </CardContent>
             <CardFooter className="border-t pt-6">
-                <Button variant="destructive" onClick={handleLogout} suppressHydrationWarning>
-                    <LogOut className="mr-2 h-4 w-4" />
-                    Logout
-                </Button>
+                <ShimmerButton background="hsl(var(--destructive))" onClick={handleLogout} >
+                    <span className='flex items-center justify-center text-sm'>
+                      <LogOut className="mr-2 h-4 w-4" />
+                      Logout
+                    </span>
+                </ShimmerButton>
             </CardFooter>
         </Card>
       </div>

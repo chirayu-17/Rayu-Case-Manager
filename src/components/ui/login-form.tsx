@@ -12,6 +12,7 @@ import {
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { GooeyText } from "@/components/ui/gooey-text-morphing";
+import { ShimmerButton } from './shimmer-button';
 
 // Vertex shader source code
 const vertexSmokeySource = `
@@ -389,20 +390,24 @@ export function LoginForm() {
 
         {error && <p className="text-xs text-red-400 bg-red-900/40 p-3 rounded-lg text-center">{error}</p>}
         
-        <button
+        <ShimmerButton
           type="submit"
           disabled={isLoading}
-          className="group w-full flex items-center justify-center py-3 px-4 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-semibold focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-blue-500 transition-all duration-300 disabled:opacity-50"
+          background="hsl(var(--primary))"
+          className="w-full"
         >
-          {isLoading ? (
-            <Loader2 className="h-5 w-5 animate-spin" />
-          ) : (
-            <>
-              {isSignUp ? 'Sign Up' : 'Sign In'}
-              <ArrowRight className="ml-2 h-5 w-5 transform group-hover:translate-x-1 transition-transform" />
-            </>
-          )}
-        </button>
+          <span className="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-primary-foreground flex items-center justify-center">
+            {isLoading ? (
+              <Loader2 className="h-5 w-5 animate-spin" />
+            ) : (
+              <>
+                {isSignUp ? 'Sign Up' : 'Sign In'}
+                <ArrowRight className="ml-2 h-5 w-5" />
+              </>
+            )}
+          </span>
+        </ShimmerButton>
+
 
         <div className="relative flex py-2 items-center">
             <div className="flex-grow border-t border-gray-400/30"></div>

@@ -40,6 +40,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
 import SlideToDeleteButton from '@/components/ui/ruixen-btn04-1';
+import { ShimmerButton } from '@/components/ui/shimmer-button';
 
 export default function CasesPage() {
   const [isAddCaseOpen, setIsAddCaseOpen] = useState(false);
@@ -94,10 +95,12 @@ export default function CasesPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>My Cases</CardTitle>
-          <Button onClick={() => setIsAddCaseOpen(true)} suppressHydrationWarning>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            New Case
-          </Button>
+          <ShimmerButton onClick={() => setIsAddCaseOpen(true)} background='hsl(var(--primary))' className='h-9 px-4 py-2'>
+            <span className='flex items-center justify-center text-sm'>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              New Case
+            </span>
+          </ShimmerButton>
         </CardHeader>
         <CardContent>
           {isLoading || isUserLoading ? (
