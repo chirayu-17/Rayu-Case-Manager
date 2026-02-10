@@ -14,6 +14,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
+import SkyToggle from '@/components/ui/sky-toggle';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -124,7 +125,10 @@ export default function SettingsPage() {
             <CardDescription>Toggle between light and dark mode for the application.</CardDescription>
           </CardHeader>
           <CardContent className="pt-6">
-            <ThemeToggle />
+            <div className="flex items-center gap-4">
+              <ThemeToggle />
+              <SkyToggle />
+            </div>
           </CardContent>
         </Card>
 
