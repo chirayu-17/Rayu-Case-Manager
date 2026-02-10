@@ -61,14 +61,14 @@
 }
 
 @layer utilities {
-    @keyframes balance {
+    .logo-animation {
+        animation: scale-tilt 5s ease-in-out infinite;
+        transform-origin: 50% 20%; /* Pivots near the top of the scale's beam */
+    }
+
+    @keyframes scale-tilt {
         0% { transform: rotate(-3deg); }
         50% { transform: rotate(3deg); }
         100% { transform: rotate(-3deg); }
-    }
-
-    .animate-scale {
-        animation: balance 4s ease-in-out infinite;
-        transform-origin: top center;
     }
 }

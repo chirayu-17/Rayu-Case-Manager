@@ -11,8 +11,7 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import Lottie from 'lottie-react';
 
 function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -22,10 +21,18 @@ function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [animationData, setAnimationData] = useState(null);
 
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+
+  useEffect(() => {
+    fetch("https://assets10.lottiefiles.com/packages/lf20_q0vtqaxf.json")
+      .then((response) => response.json())
+      .then((data) => setAnimationData(data))
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -92,9 +99,9 @@ function LoginPage() {
 
   return (
     <div className="bg-black flex items-center justify-center min-h-screen">
-      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-700">
+      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
         <div className="flex justify-center mb-6">
-          <svg
+           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="128"
             height="128"
@@ -104,7 +111,7 @@ function LoginPage() {
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="w-32 h-32 text-black animate-scale object-contain"
+            className="w-32 h-32 text-black logo-animation object-contain"
           >
             <path d="M12 3v18" />
             <path d="M3 7h18" />
@@ -113,7 +120,8 @@ function LoginPage() {
           </svg>
         </div>
 
-        <h1 className="font-headline text-3xl font-bold text-black text-center mb-8">RayuSH Case Manager</h1>
+        <h1 className="law-title text-3xl font-bold text-black text-center">RayuSH Case Manager</h1>
+        <p className="text-gray-500 uppercase tracking-widest text-xs mb-8">Case Manager Portal</p>
 
         <form onSubmit={handleAuthAction} className="space-y-4">
           {isSignUp && (
