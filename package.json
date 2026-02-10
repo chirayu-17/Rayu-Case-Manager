@@ -45,6 +45,7 @@
     "framer-motion": "latest",
     "genkit": "latest",
     "gsap": "latest",
+    "lottie-react": "latest",
     "lucide-react": "latest",
     "next": "latest",
     "patch-package": "latest",
