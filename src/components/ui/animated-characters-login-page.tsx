@@ -1,8 +1,8 @@
-"use client";
+'use client';
 
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import { useAuth, useUser } from "@/firebase";
+import { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth, useUser } from '@/firebase';
 import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
@@ -10,23 +10,31 @@ import {
   type FirebaseError,
   createUserWithEmailAndPassword,
   updateProfile,
-} from "firebase/auth";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import Lottie from "lottie-react";
+} from 'firebase/auth';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import Lottie from 'lottie-react';
 
 function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [error, setError] = useState("");
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [animationData, setAnimationData] = useState(null);
 
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+
+  useEffect(() => {
+    fetch("https://assets10.lottiefiles.com/packages/lf20_q0vtqaxf.json")
+      .then((response) => response.json())
+      .then((data) => setAnimationData(data))
+      .catch(console.error);
+  }, []);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -53,13 +61,13 @@ function LoginPage() {
 
   const handleAuthAction = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError("");
+    setError('');
     setIsLoading(true);
 
     try {
       if (isSignUp) {
         if (password !== confirmPassword) {
-          setError("Passwords do not match.");
+          setError('Passwords do not match.');
           setIsLoading(false);
           return;
         }
@@ -86,20 +94,24 @@ function LoginPage() {
   if (isUserLoading || user) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-black">
-        <p className="text-white">Loading...</p>
+        <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-white"></div>
       </div>
     );
   }
 
   return (
     <div className="bg-black flex items-center justify-center min-h-screen">
-      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-700">
-        <div className="flex justify-center mb-4">
-          <Lottie 
-            animationData={"https://assets10.lottiefiles.com/packages/lf20_q0vtqaxf.json"}
-            style={{ width: 120, height: 120 }}
-            loop={true}
-          />
+      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
+        <div className="flex justify-center mb-4 h-[120px]">
+          {animationData ? (
+            <Lottie 
+              animationData={animationData}
+              style={{ width: 120, height: 120 }}
+              loop={true}
+            />
+          ) : (
+            <div style={{ width: 120, height: 120 }} />
+          )}
         </div>
 
         <h1 className="font-headline text-3xl font-bold mb-2 text-black">RayuSH</h1>
@@ -107,7 +119,7 @@ function LoginPage() {
 
         <form onSubmit={handleAuthAction} className="space-y-4">
           {isSignUp && (
-            <Input
+            <input
               type="text"
               placeholder="Full Name"
               value={name}
@@ -116,7 +128,7 @@ function LoginPage() {
               className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
             />
           )}
-          <Input
+          <input
             type="email"
             placeholder="Attorney Email"
             value={email}
@@ -124,7 +136,7 @@ function LoginPage() {
             required
             className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
           />
-          <Input
+          <input
             type="password"
             placeholder="Password"
             value={password}
@@ -133,7 +145,7 @@ function LoginPage() {
             className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
           />
           {isSignUp && (
-            <Input
+            <input
               type="password"
               placeholder="Confirm Password"
               value={confirmPassword}
@@ -145,9 +157,9 @@ function LoginPage() {
           
           {error && <p className="text-red-500 text-sm">{error}</p>}
 
-          <Button type="submit" className="w-full bg-black text-white font-bold py-3 rounded-md hover:bg-gray-800 transition duration-300 h-auto" disabled={isLoading}>
+          <button type="submit" className="w-full bg-black text-white font-bold py-3 rounded-md hover:bg-gray-800 transition duration-300 h-auto" disabled={isLoading}>
             {isLoading ? 'Processing...' : (isSignUp ? 'CREATE ACCOUNT' : 'ACCESS SYSTEM')}
-          </Button>
+          </button>
         </form>
 
         <div className="relative my-6">
@@ -155,10 +167,10 @@ function LoginPage() {
           <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-gray-500">Or continue with</span></div>
         </div>
 
-        <Button onClick={handleGoogleSignIn} variant="outline" className="w-full border-black text-black font-semibold py-2 rounded-md flex items-center justify-center gap-2 hover:bg-gray-100 transition h-auto">
+        <button onClick={handleGoogleSignIn} className="w-full border border-black text-black font-semibold py-2 rounded-md flex items-center justify-center gap-2 hover:bg-gray-100 transition h-auto">
           <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5" alt="Google"/>
           Google Account
-        </Button>
+        </button>
         
         <p className="mt-8 text-sm text-gray-600">
           {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
