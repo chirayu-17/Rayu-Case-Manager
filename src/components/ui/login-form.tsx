@@ -278,8 +278,18 @@ export function LoginForm() {
 
   const handleGoogleSignIn = () => {
     if (!auth) return;
+    setIsLoading(true);
     const provider = new GoogleAuthProvider();
-    signInWithRedirect(auth, provider);
+    signInWithRedirect(auth, provider).catch((error: any) => {
+      // The redirect might not happen if there's an immediate error.
+      if (error.code === 'auth/unauthorized-domain') {
+        const friendlyMessage = `This domain (${window.location.hostname}) is not authorized for sign-in. Please add it to the "Authorized domains" list in your Firebase project's Authentication settings.`;
+        setError(friendlyMessage);
+      } else {
+        setError(getAuthErrorMessage(error as FirebaseError));
+      }
+      setIsLoading(false);
+    });
   };
   
   if (isUserLoading || user) {
@@ -293,7 +303,7 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm p-8 space-y-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 shadow-2xl">
       <div className="text-center">
-        <h2 className="text-3xl font-bold text-white">{isSignUp ? 'Create Account' : 'RayuSH Case Manager'}</h2>
+        <h2 className="text-3xl font-bold text-white">RayuSH Case Manager</h2>
         <p className="mt-2 text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
       </div>
       <form className="space-y-8" onSubmit={handleAuthAction}>
