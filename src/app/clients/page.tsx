@@ -25,7 +25,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -35,6 +34,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import type { Client } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
+import SlideToDeleteButton from '@/components/ui/ruixen-btn04-1';
 
 export default function ClientsPage() {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false);
@@ -170,9 +170,7 @@ export default function ClientsPage() {
             </AlertDialogHeader>
             <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">
-                Delete Client
-            </AlertDialogAction>
+            <SlideToDeleteButton onConfirm={confirmDelete} />
             </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
