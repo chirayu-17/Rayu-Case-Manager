@@ -99,11 +99,16 @@ export default {
             "background-position": "0% 0%",
           },
         },
+        "star-btn": {
+          "0%": { "offset-distance": "0%" },
+          "100%": { "offset-distance": "100%" },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         shine: "shine var(--duration) infinite linear",
+        "star-btn": "star-btn calc(var(--duration) * 1s) linear infinite",
       },
     },
   },

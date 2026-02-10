@@ -8,13 +8,14 @@ import { LogOut, User, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import SkyToggle from '@/components/ui/sky-toggle';
+import { StarButton } from '@/components/ui/star-button';
 
 export default function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -24,6 +25,11 @@ export default function SettingsPage() {
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
+  const [lightColor, setLightColor] = useState("#FAFAFA");
+
+  useEffect(() => {
+    setLightColor(theme === "dark" ? "#FAFAFA" : "#FF2056");
+  }, [theme]);
 
   const handleToggleNotifications = (checked: boolean) => {
     setNotificationsOn(checked);
@@ -72,10 +78,16 @@ export default function SettingsPage() {
           <CardContent>
           </CardContent>
           <CardFooter className="border-t pt-6">
-            <Button onClick={() => router.push('/profile')} suppressHydrationWarning>
+            <StarButton
+              lightColor={lightColor}
+              onClick={() => router.push('/profile')}
+              suppressHydrationWarning
+            >
+              <span className="flex items-center justify-center">
                 <User className="mr-2 h-4 w-4" />
                 Go to Profile
-            </Button>
+              </span>
+            </StarButton>
           </CardFooter>
         </Card>
 
