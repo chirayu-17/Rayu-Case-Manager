@@ -12,11 +12,11 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Input } from '@/components/ui/input';
-import { Bell, BellOff, Search } from 'lucide-react';
+import { Bell, BellOff } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
+import SearchComponent from '@/components/ui/animated-glowing-search-bar';
 
 export function Header() {
   const router = useRouter();
@@ -50,13 +50,8 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b bg-background px-6">
-      <div className="relative flex-1">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-        <Input
-          placeholder="Search"
-          className="w-full max-w-sm pl-9"
-          suppressHydrationWarning
-        />
+      <div className="flex-1">
+        <SearchComponent />
       </div>
       <Button
         variant="ghost"

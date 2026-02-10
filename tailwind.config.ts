@@ -122,6 +122,11 @@ export default {
             transform: "translateZ(0) rotate(360deg)",
           },
         },
+        "spin-slow": {
+          to: {
+            transform: "rotate(360deg)",
+          },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -131,6 +136,7 @@ export default {
         "shimmer-slide":
           "shimmer-slide var(--speed) ease-in-out infinite alternate",
         "spin-around": "spin-around calc(var(--speed) * 2) infinite linear",
+        "spin-slow": "spin-slow 5s linear infinite",
       },
     },
   },
