@@ -95,7 +95,7 @@ export default function CasesPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>My Cases</CardTitle>
-          <ShimmerButton onClick={() => setIsAddCaseOpen(true)} background='hsl(var(--primary))' className='h-9 px-4 py-2'>
+          <ShimmerButton onClick={() => setIsAddCaseOpen(true)} background='hsl(var(--primary))'>
             <span className='flex items-center justify-center text-sm'>
               <PlusCircle className="mr-2 h-4 w-4" />
               New Case

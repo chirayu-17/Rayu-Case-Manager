@@ -96,7 +96,7 @@ export default function ClientsPage() {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>Clients</CardTitle>
-          <ShimmerButton onClick={() => setIsAddClientOpen(true)} background='hsl(var(--primary))' className='h-9 px-4 py-2'>
+          <ShimmerButton onClick={() => setIsAddClientOpen(true)} background='hsl(var(--primary))'>
             <span className='flex items-center justify-center text-sm'>
               <PlusCircle className="mr-2 h-4 w-4" />
               New Client
