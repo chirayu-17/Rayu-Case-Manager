@@ -98,7 +98,7 @@ function LoginPage() {
     <div className="bg-black flex items-center justify-center min-h-screen">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
         <div className="flex justify-center mb-6">
-           <img src="/image_f2ce9c.png" id="main-logo" alt="RayuSH Logo" className="w-32 h-32 logo-animation object-contain" />
+           <img src="/image_f2ce9c.png" id="main-logo" alt="RayuSH Logo" className="w-[150px] h-[150px] logo-animation object-contain" />
         </div>
 
         <h1 className="law-title text-3xl font-bold text-black text-center">RayuSH Case Manager</h1>

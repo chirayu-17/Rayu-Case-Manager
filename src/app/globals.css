@@ -62,13 +62,13 @@
 
 @layer utilities {
     .logo-animation {
-        animation: scale-tilt 6s ease-in-out infinite;
-        transform-origin: 50% 15%; /* Pivots near the top of the scale's beam */
+        animation: scale-tilt 4s ease-in-out infinite;
+        transform-origin: 50% 12%; /* Pivots near the top of the scale's beam */
     }
 
     @keyframes scale-tilt {
-        0% { transform: rotate(-4deg); }
-        50% { transform: rotate(4deg); }
-        100% { transform: rotate(-4deg); }
+        0% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+        100% { transform: rotate(-3deg); }
     }
 }
