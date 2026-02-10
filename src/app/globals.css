@@ -4,13 +4,13 @@
 
 @layer base {
   :root {
-    --background: 0 0% 0%;
-    --foreground: 0 0% 100%;
+    --background: 0 0% 100%;
+    --foreground: 0 0% 3.9%;
     --card: 0 0% 100%;
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 3.9%;
+    --primary: 222.2 47.4% 11.2%;
     --primary-foreground: 0 0% 98%;
     --secondary: 240 4.8% 95.9%;
     --secondary-foreground: 240 5.9% 10%;
@@ -20,12 +20,10 @@
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 0 0% 89.8%;
+    --input: 0 0% 89.8%;
+    --ring: 222.2 84% 4.9%;
     --radius: 0.5rem;
-    --chart-1: hsl(222.2, 47.4%, 11.2%);
-    --chart-2: hsl(210, 40%, 96.1%);
   }
 
   .dark {
@@ -61,12 +59,12 @@
 }
 
 @layer utilities {
-    .logo-animation {
-        animation: scale-tilt 4s ease-in-out infinite;
-        transform-origin: 50% 12%; /* Pivots near the top of the scale's beam */
+    .animate-pendulum-swing {
+        animation: pendulum-swing 4s ease-in-out infinite;
+        transform-origin: center top;
     }
 
-    @keyframes scale-tilt {
+    @keyframes pendulum-swing {
         0% { transform: rotate(-3deg); }
         50% { transform: rotate(3deg); }
         100% { transform: rotate(-3deg); }

@@ -11,7 +11,43 @@ import {
   createUserWithEmailAndPassword,
   updateProfile,
 } from 'firebase/auth';
-import Lottie from 'lottie-react';
+import { Eye, EyeOff, Mail, Briefcase, Loader2, Chrome } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+
+// Custom inline SVG for the Scales of Justice
+const ScalesOfJusticeIcon = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.5"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="w-24 h-24 text-white/90"
+  >
+    {/* This is the part that will animate */}
+    <g id="beam" className="animate-pendulum-swing">
+      {/* Horizontal Beam */}
+      <path d="M2 6h20" />
+      {/* Left Pan */}
+      <path d="M6 6l-4 4a4 4 0 008 0L6 6z" />
+      {/* Right Pan */}
+      <path d="M18 6l-4 4a4 4 0 008 0L18 6z" />
+    </g>
+    {/* This is the static stand */}
+    <g id="stand">
+      <path d="M12 6V2" />
+      <path d="M12 21V8" />
+      <path d="M5 21h14" />
+    </g>
+  </svg>
+);
+
 
 function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -21,15 +57,11 @@ function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [animationData, setAnimationData] = useState(null);
-
+  const [showPassword, setShowPassword] = useState(false);
+  
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-
-  useEffect(() => {
-    // This can be removed if we are not using the Lottie animation anymore
-  }, []);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -88,85 +120,120 @@ function LoginPage() {
 
   if (isUserLoading || user) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-black">
-        <div className="w-16 h-16 border-4 border-dashed rounded-full animate-spin border-white"></div>
+      <div className="flex items-center justify-center min-h-screen bg-white">
+        <Loader2 className="w-8 h-8 animate-spin text-gray-700" />
       </div>
     );
   }
 
   return (
-    <div className="bg-black flex items-center justify-center min-h-screen">
-      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
-        <div className="flex justify-center mb-6">
-           <img src="/image_f2ce9c.png" id="main-logo" alt="RayuSH Logo" className="w-[150px] h-[150px] logo-animation object-contain" />
+    <div className="min-h-screen w-full grid lg:grid-cols-2 font-body bg-white">
+      {/* Left Branding Section */}
+      <div className="hidden lg:flex flex-col justify-between bg-[#0f172a] p-12 text-white">
+        <div className="flex items-center gap-3 text-lg font-semibold">
+          <Briefcase className="w-6 h-6" />
+          <span>RayuSH Legal</span>
         </div>
 
-        <h1 className="law-title text-3xl font-bold text-black text-center">RayuSH Case Manager</h1>
-        <p className="text-gray-500 uppercase tracking-widest text-xs mb-8">Case Manager Portal</p>
-
-        <form onSubmit={handleAuthAction} className="space-y-4">
-          {isSignUp && (
-            <input
-              type="text"
-              placeholder="Full Name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
-            />
-          )}
-          <input
-            type="email"
-            placeholder="Attorney Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
-          />
-          {isSignUp && (
-            <input
-              type="password"
-              placeholder="Confirm Password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-              className="w-full px-4 py-3 rounded-md border border-black text-black bg-white focus:ring-2 focus:ring-black outline-none transition"
-            />
-          )}
-          
-          {error && <p className="text-red-500 text-sm">{error}</p>}
-
-          <button type="submit" className="w-full bg-black text-white font-bold py-3 rounded-md hover:bg-gray-800 transition duration-300 h-auto" disabled={isLoading}>
-            {isLoading ? 'Processing...' : (isSignUp ? 'CREATE ACCOUNT' : 'ACCESS SYSTEM')}
-          </button>
-        </form>
-
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-gray-300"></span></div>
-          <div className="relative flex justify-center text-xs uppercase"><span className="bg-white px-2 text-gray-500">Or continue with</span></div>
+        <div className="flex flex-col items-center text-center">
+            <ScalesOfJusticeIcon />
+            <h1 className="font-headline text-4xl mt-6">RayuSH Case Manager</h1>
+            <p className="text-white/70 mt-2 max-w-sm">
+                Secure, efficient, and reliable case management for the modern legal professional.
+            </p>
         </div>
 
-        <button onClick={handleGoogleSignIn} className="w-full border border-black text-black font-semibold py-2 rounded-md flex items-center justify-center gap-2 hover:bg-gray-100 transition h-auto">
-          <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" className="w-5" alt="Google"/>
-          Google Account
-        </button>
-        
-        <p className="mt-8 text-sm text-gray-600">
-          {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
-          <button onClick={() => { setIsSignUp(!isSignUp); setError(''); }} className="font-semibold text-black hover:underline">
-            {isSignUp ? 'Sign In' : 'Sign Up'}
-          </button>
-        </p>
+        <div className="text-sm text-white/50">
+            © {new Date().getFullYear()} RayuSH Case Manager. Secure Legal Systems.
+        </div>
+      </div>
 
-        <p className="mt-8 text-xs text-gray-400">Authorized Personnel Only. © {new Date().getFullYear()} RayuSH Legal Tech.</p>
+      {/* Right Form Section */}
+      <div className="flex items-center justify-center p-8">
+        <div className="w-full max-w-md">
+          <div className="mb-8">
+            <h2 className="font-headline text-3xl font-bold text-gray-900">{isSignUp ? 'Create an Account' : 'Sign In'}</h2>
+            <p className="text-gray-500 mt-1">{isSignUp ? 'Enter your details to get started.' : 'Welcome back, please enter your details.'}</p>
+          </div>
+
+          <form onSubmit={handleAuthAction} className="space-y-4">
+            {isSignUp && (
+                 <div className="space-y-2">
+                    <Label htmlFor="name">Full Name</Label>
+                    <Input id="name" type="text" placeholder="John Doe" value={name} onChange={(e) => setName(e.target.value)} required />
+                </div>
+            )}
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+                <Input id="email" type="email" placeholder="attorney@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required className="pl-10" />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  className="pr-10"
+                />
+                <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+            </div>
+
+            {isSignUp && (
+                 <div className="space-y-2">
+                    <Label htmlFor="confirmPassword">Confirm Password</Label>
+                    <Input id="confirmPassword" type="password" placeholder="••••••••" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} required />
+                </div>
+            )}
+
+            {!isSignUp && (
+              <div className="flex items-center justify-between text-sm">
+                <div className="flex items-center gap-2">
+                  <Checkbox id="remember" />
+                  <Label htmlFor="remember" className="font-normal text-gray-600">Remember me</Label>
+                </div>
+                <a href="#" className="font-medium text-indigo-600 hover:text-indigo-500">Forgot password?</a>
+              </div>
+            )}
+
+            {error && <p className="text-sm text-red-600 bg-red-50 p-3 rounded-md">{error}</p>}
+            
+            <Button type="submit" className="w-full h-11 bg-[#0f172a] hover:bg-[#1e293b]" disabled={isLoading}>
+                {isLoading ? <Loader2 className="animate-spin w-5 h-5"/> : (isSignUp ? 'Create Account' : 'Sign In')}
+            </Button>
+          </form>
+
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                <div className="w-full border-t border-gray-300" />
+            </div>
+            <div className="relative flex justify-center text-sm">
+                <span className="bg-white px-2 text-gray-500">OR</span>
+            </div>
+           </div>
+
+           <Button variant="outline" className="w-full h-11" onClick={handleGoogleSignIn} disabled={isLoading}>
+                <Chrome className="w-5 h-5 mr-2" />
+                Sign in with Google
+           </Button>
+
+           <p className="mt-8 text-center text-sm text-gray-600">
+            {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
+            <button onClick={() => {setIsSignUp(!isSignUp); setError('')}} className="font-medium text-indigo-600 hover:text-indigo-500">
+                {isSignUp ? 'Sign In' : 'Sign Up'}
+            </button>
+           </p>
+        </div>
       </div>
     </div>
   );
