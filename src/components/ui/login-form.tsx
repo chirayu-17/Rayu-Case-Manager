@@ -11,6 +11,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { GooeyText } from "@/components/ui/gooey-text-morphing";
 
 // Vertex shader source code
 const vertexSmokeySource = `
@@ -235,6 +236,8 @@ export function LoginForm() {
 
   const getAuthErrorMessage = (error: FirebaseError): string => {
     switch (error.code) {
+      case 'auth/unauthorized-domain':
+        return `This domain is not authorized for sign-in. Please add ${window.location.hostname} to your Firebase project's authorized domains.`;
       case 'auth/invalid-credential':
       case 'auth/wrong-password':
       case 'auth/user-not-found':
@@ -301,10 +304,15 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-sm p-8 space-y-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 shadow-2xl">
-      <div className="text-center">
-        <h2 className="text-3xl font-bold text-white">RayuSH Case Manager</h2>
-        <p className="mt-2 text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
+      <div className="text-center h-20 mb-2">
+        <GooeyText
+          texts={["RayuSH", "Case Manager"]}
+          className="font-headline"
+          textClassName="text-4xl font-bold text-white"
+        />
       </div>
+      <p className="text-center -mt-4 text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
+      
       <form className="space-y-8" onSubmit={handleAuthAction}>
         {isSignUp && (
             <div className="relative z-0">
