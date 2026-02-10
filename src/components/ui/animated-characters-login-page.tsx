@@ -28,10 +28,7 @@ function LoginPage() {
   const router = useRouter();
 
   useEffect(() => {
-    fetch("https://assets10.lottiefiles.com/packages/lf20_q0vtqaxf.json")
-      .then((response) => response.json())
-      .then((data) => setAnimationData(data))
-      .catch(console.error);
+    // This can be removed if we are not using the Lottie animation anymore
   }, []);
 
   useEffect(() => {
@@ -101,23 +98,7 @@ function LoginPage() {
     <div className="bg-black flex items-center justify-center min-h-screen">
       <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
         <div className="flex justify-center mb-6">
-           <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="128"
-            height="128"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="w-32 h-32 text-black logo-animation object-contain"
-          >
-            <path d="M12 3v18" />
-            <path d="M3 7h18" />
-            <path d="M5 7a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0v-2a5 5 0 0 1 5-5Z" />
-            <path d="M19 7a5 5 0 0 0-5 5v2a5 5 0 0 0 10 0v-2a5 5 0 0 0-5-5Z" />
-          </svg>
+           <img src="/image_f2ce9c.png" id="main-logo" alt="RayuSH Logo" className="w-32 h-32 logo-animation object-contain" />
         </div>
 
         <h1 className="law-title text-3xl font-bold text-black text-center">RayuSH Case Manager</h1>
