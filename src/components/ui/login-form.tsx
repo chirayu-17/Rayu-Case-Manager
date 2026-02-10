@@ -1,11 +1,11 @@
-"use client";
-import React, { useEffect, useRef, useState } from "react";
+'use client';
+import React, { useEffect, useRef, useState } from 'react';
 import { User, Lock, ArrowRight, Loader2, Eye, EyeOff } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithRedirect,
+  signInWithPopup,
   type FirebaseError,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -280,16 +280,15 @@ export function LoginForm() {
     if (!auth) return;
     setIsLoading(true);
     const provider = new GoogleAuthProvider();
-    signInWithRedirect(auth, provider).catch((error: any) => {
-      // The redirect might not happen if there's an immediate error.
-      if (error.code === 'auth/unauthorized-domain') {
-        const friendlyMessage = `This domain (${window.location.hostname}) is not authorized for sign-in. Please add it to the "Authorized domains" list in your Firebase project's Authentication settings.`;
-        setError(friendlyMessage);
-      } else {
+    signInWithPopup(auth, provider)
+      .then((result) => {
+        // Sign-in successful. The onAuthStateChanged listener and useEffect hook will handle the redirect.
+        setIsLoading(false);
+      })
+      .catch((error: any) => {
         setError(getAuthErrorMessage(error as FirebaseError));
-      }
-      setIsLoading(false);
-    });
+        setIsLoading(false);
+      });
   };
   
   if (isUserLoading || user) {
