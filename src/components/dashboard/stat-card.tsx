@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ShineBorder } from "@/components/ui/shine-border";
 import type { LucideIcon } from 'lucide-react';
 
 type StatCardProps = {
@@ -12,15 +12,20 @@ type StatCardProps = {
 
 export function StatCard({ title, value, icon: Icon, trend }: StatCardProps) {
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+    <ShineBorder
+      className="w-full"
+      color={["#A07CFE", "#FE8FB5", "#FFBE7B"]}
+      borderRadius={8}
+      borderWidth={1}
+    >
+      <div className="flex flex-row items-center justify-between space-y-0 pb-2">
+        <div className="text-sm font-medium">{title}</div>
         <Icon className="h-4 w-4 text-muted-foreground" />
-      </CardHeader>
-      <CardContent>
+      </div>
+      <div>
         <div className="text-2xl font-bold">{value}</div>
         <p className="text-xs text-muted-foreground">{trend}</p>
-      </CardContent>
-    </Card>
+      </div>
+    </ShineBorder>
   );
 }
