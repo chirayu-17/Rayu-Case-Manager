@@ -13,7 +13,6 @@ import {
 } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import Lottie from 'lottie-react';
 
 function LoginPage() {
   const [isSignUp, setIsSignUp] = useState(false);
@@ -23,18 +22,10 @@ function LoginPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [animationData, setAnimationData] = useState(null);
 
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const router = useRouter();
-
-  useEffect(() => {
-    fetch("https://assets10.lottiefiles.com/packages/lf20_q0vtqaxf.json")
-      .then((response) => response.json())
-      .then((data) => setAnimationData(data))
-      .catch(console.error);
-  }, []);
 
   useEffect(() => {
     if (user && !isUserLoading) {
@@ -101,21 +92,28 @@ function LoginPage() {
 
   return (
     <div className="bg-black flex items-center justify-center min-h-screen">
-      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-200">
-        <div className="flex justify-center mb-4 h-[120px]">
-          {animationData ? (
-            <Lottie 
-              animationData={animationData}
-              style={{ width: 120, height: 120 }}
-              loop={true}
-            />
-          ) : (
-            <div style={{ width: 120, height: 120 }} />
-          )}
+      <div className="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-md text-center border border-gray-700">
+        <div className="flex justify-center mb-6">
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="128"
+            height="128"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="w-32 h-32 text-black animate-scale object-contain"
+          >
+            <path d="M12 3v18" />
+            <path d="M3 7h18" />
+            <path d="M5 7a5 5 0 0 1 5 5v2a5 5 0 0 1-10 0v-2a5 5 0 0 1 5-5Z" />
+            <path d="M19 7a5 5 0 0 0-5 5v2a5 5 0 0 0 10 0v-2a5 5 0 0 0-5-5Z" />
+          </svg>
         </div>
 
-        <h1 className="font-headline text-3xl font-bold mb-2 text-black">RayuSH</h1>
-        <p className="text-gray-500 uppercase tracking-widest text-xs mb-8">Case Manager Portal</p>
+        <h1 className="font-headline text-3xl font-bold text-black text-center mb-8">RayuSH Case Manager</h1>
 
         <form onSubmit={handleAuthAction} className="space-y-4">
           {isSignUp && (

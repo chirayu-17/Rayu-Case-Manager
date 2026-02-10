@@ -59,3 +59,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+@layer utilities {
+    @keyframes balance {
+        0% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+        100% { transform: rotate(-3deg); }
+    }
+
+    .animate-scale {
+        animation: balance 4s ease-in-out infinite;
+        transform-origin: top center;
+    }
+}
