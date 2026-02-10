@@ -15,22 +15,16 @@ import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import SkyToggle from '@/components/ui/sky-toggle';
-import { StarButton } from '@/components/ui/star-button';
 import { ShimmerButton } from '@/components/ui/shimmer-button';
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme();
+  const { theme } = useTheme();
   const { toast } = useToast();
   const [notificationsOn, setNotificationsOn] = useState(true);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const router = useRouter();
   const auth = useAuth();
   const { user } = useUser();
-  const [lightColor, setLightColor] = useState("#FAFAFA");
-
-  useEffect(() => {
-    setLightColor(theme === "dark" ? "#FAFAFA" : "#FF2056");
-  }, [theme]);
 
   const handleToggleNotifications = (checked: boolean) => {
     setNotificationsOn(checked);
@@ -79,16 +73,12 @@ export default function SettingsPage() {
           <CardContent>
           </CardContent>
           <CardFooter className="border-t pt-6">
-            <StarButton
-              lightColor={lightColor}
-              onClick={() => router.push('/profile')}
-              suppressHydrationWarning
-            >
-              <span className="flex items-center justify-center">
-                <User className="mr-2 h-4 w-4" />
-                Go to Profile
-              </span>
-            </StarButton>
+            <ShimmerButton background="hsl(var(--primary))" onClick={() => router.push('/profile')}>
+                <span className='flex items-center justify-center text-sm'>
+                  <User className="mr-2 h-4 w-4" />
+                  Go to Profile
+                </span>
+            </ShimmerButton>
           </CardFooter>
         </Card>
 
