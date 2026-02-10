@@ -31,7 +31,6 @@ import { format } from 'date-fns';
 import { EditCaseDialog } from '@/components/cases/edit-case-dialog';
 import {
   AlertDialog,
-  AlertDialogAction,
   AlertDialogCancel,
   AlertDialogContent,
   AlertDialogDescription,
@@ -40,6 +39,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
+import SlideToDeleteButton from '@/components/ui/ruixen-btn04-1';
 
 export default function CasesPage() {
   const [isAddCaseOpen, setIsAddCaseOpen] = useState(false);
@@ -84,7 +84,9 @@ export default function CasesPage() {
         description: `The case for "${caseToDelete.clientAlias}" has been deleted.`,
     })
 
-    setCaseToDelete(null);
+    setTimeout(() => {
+      setCaseToDelete(null);
+    }, 1000);
   };
 
   return (
@@ -169,7 +171,7 @@ export default function CasesPage() {
         onOpenChange={(isOpen) => !isOpen && setEditingCase(null)}
         caseItem={editingCase}
       />
-      <AlertDialog open={!!caseToDelete} onOpenChange={setCaseToDelete}>
+      <AlertDialog open={!!caseToDelete} onOpenChange={(isOpen) => { if (!isOpen) setCaseToDelete(null); }}>
         <AlertDialogContent>
             <AlertDialogHeader>
             <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
@@ -180,9 +182,7 @@ export default function CasesPage() {
             </AlertDialogHeader>
             <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDelete} className="bg-destructive hover:bg-destructive/90">
-                Delete Case
-            </AlertDialogAction>
+            <SlideToDeleteButton onConfirm={confirmDelete} />
             </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
