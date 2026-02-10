@@ -293,7 +293,7 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm p-8 space-y-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 shadow-2xl">
       <div className="text-center">
-        <h2 className="text-3xl font-bold text-white">{isSignUp ? 'Create Account' : 'Welcome Back'}</h2>
+        <h2 className="text-3xl font-bold text-white">{isSignUp ? 'Create Account' : 'RayuSH Case Manager'}</h2>
         <p className="mt-2 text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
       </div>
       <form className="space-y-8" onSubmit={handleAuthAction}>
