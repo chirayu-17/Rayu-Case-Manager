@@ -11,9 +11,10 @@ import { addDays, isWithinInterval } from 'date-fns';
 import { Case } from '@/lib/mock-data';
 import { useRouter } from 'next/navigation';
 import { EditCaseDialog } from '@/components/cases/edit-case-dialog';
+import { HandWrittenTitle } from '@/components/ui/hand-writing-text';
 
 export default function DashboardPage() {
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
   const router = useRouter();
   const [editingCase, setEditingCase] = useState<Case | null>(null);
@@ -73,11 +74,17 @@ export default function DashboardPage() {
   const handleEditCase = (caseItem: Case) => {
     setEditingCase(caseItem);
   };
+  
+  const welcomeMessage = useMemo(() => {
+    if (isUserLoading) return "Loading your dashboard...";
+    if (user) return `Welcome, ${user.displayName || user.email}`;
+    return "Welcome to your dashboard";
+  }, [user, isUserLoading]);
 
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-3xl font-bold font-headline">Dashboard</h1>
+        <HandWrittenTitle title="Dashboard" subtitle={welcomeMessage} />
         
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           <StatCard 
