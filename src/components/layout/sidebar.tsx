@@ -12,6 +12,7 @@ import {
   Settings,
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
+import { motion } from 'framer-motion';
 
 
 const navLinks: NavLink[] = [
@@ -54,7 +55,13 @@ export function Sidebar() {
                       : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                   )}
                 >
-                  <link.icon className="h-5 w-5" />
+                  <motion.div
+                    whileHover={{ scale: 1.2, rotate: isActive ? 0 : -5 }}
+                    whileTap={{ scale: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+                  >
+                    <link.icon className="h-5 w-5" />
+                  </motion.div>
                   <span>{link.label}</span>
                 </Link>
               </li>

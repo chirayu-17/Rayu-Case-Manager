@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
+import { motion } from 'framer-motion';
 
 const navLinks: NavLink[] = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -39,7 +40,13 @@ export function MobileNav() {
                     : "text-muted-foreground hover:text-primary"
                 )}
               >
-                <link.icon className="h-5 w-5" />
+                <motion.div
+                  whileHover={{ scale: 1.2 }}
+                  whileTap={{ scale: 0.9 }}
+                  transition={{ type: 'spring', stiffness: 400, damping: 10 }}
+                >
+                  <link.icon className="h-5 w-5" />
+                </motion.div>
                 <span className="text-xs font-medium">{link.label}</span>
               </Link>
             </li>
