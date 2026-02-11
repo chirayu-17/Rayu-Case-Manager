@@ -122,6 +122,10 @@ export default {
             transform: "translateZ(0) rotate(360deg)",
           },
         },
+        shadanim: {
+          from: { 'background-position': '0% 0%' },
+          to: { 'background-position': '100% -100%' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -131,6 +135,7 @@ export default {
         "shimmer-slide":
           "shimmer-slide var(--speed) ease-in-out infinite alternate",
         "spin-around": "spin-around calc(var(--speed) * 2) infinite linear",
+        shadanim: 'shadanim 15s linear infinite',
       },
     },
   },

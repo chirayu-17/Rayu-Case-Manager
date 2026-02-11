@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
 import { motion } from 'framer-motion';
+import { PatternText } from '@/components/ui/pattern-text';
 
 const navLinks: NavLink[] = [
   { href: '/dashboard', label: 'Dashboard', icon: Home },
@@ -30,9 +31,7 @@ export function Sidebar() {
     <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
       <div className="p-6 h-[104px] flex items-center justify-center">
         <Link href="/dashboard" className="block text-center">
-          <h1 className="font-headline text-4xl font-bold text-primary tracking-tighter">
-            RayuSH
-          </h1>
+          <PatternText text="RayuSH" className="text-4xl text-primary" />
           <p className="font-code text-sm text-muted-foreground">
             Case Manager
           </p>
