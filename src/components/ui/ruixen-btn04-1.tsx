@@ -25,7 +25,7 @@ export default function RuixenBtn05({ className, onConfirm, ...props }: RuixenBt
                 drag="x"
                 dragConstraints={{ left: 0, right: 140 }}
                 onDragEnd={(_, info) => {
-                    if (info.point.x > 120) {
+                    if (info.offset.x > 100) {
                         handleConfirm();
                     }
                 }}

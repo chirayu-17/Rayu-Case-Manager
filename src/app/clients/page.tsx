@@ -23,15 +23,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
 import type { Client } from '@/lib/mock-data';
 import { useToast } from '@/hooks/use-toast';
 import SlideToDeleteButton from '@/components/ui/ruixen-btn04-1';
@@ -39,7 +30,7 @@ import { GlowButton } from '@/components/ui/glow-button';
 
 export default function ClientsPage() {
   const [isAddClientOpen, setIsAddClientOpen] = useState(false);
-  const [clientToDelete, setClientToDelete] = useState<Client | null>(null);
+  const [deletingClientId, setDeletingClientId] = useState<string | null>(null);
   const [isCheckingCases, setIsCheckingCases] = useState(false);
   const { user, isUserLoading } = useUser();
   const firestore = useFirestore();
@@ -53,7 +44,7 @@ export default function ClientsPage() {
   const { data: clients, isLoading } = useCollection<Client>(clientsQuery);
 
   const handleDeleteRequest = async (client: Client) => {
-    if (!user) return;
+    if (!user) return false;
     setIsCheckingCases(true);
     // Check if client has any associated cases
     const casesQuery = query(
@@ -72,23 +63,24 @@ export default function ClientsPage() {
             title: "Cannot Delete Client",
             description: `${client.firstName} ${client.lastName} has one or more associated cases. Please reassign or delete the cases first.`,
         });
+        return false;
     } else {
-        setClientToDelete(client);
+        return true;
     }
   };
 
-  const confirmDelete = () => {
-    if (!clientToDelete) return;
+  const confirmDelete = (client: Client) => {
+    if (!client) return;
 
-    const docRef = doc(firestore, 'clients', clientToDelete.id);
+    const docRef = doc(firestore, 'clients', client.id);
     deleteDocumentNonBlocking(docRef);
 
     toast({
         title: "Client Deleted",
-        description: `${clientToDelete.firstName} ${clientToDelete.lastName} has been removed.`,
+        description: `${client.firstName} ${client.lastName} has been removed.`,
     })
 
-    setClientToDelete(null);
+    setDeletingClientId(null);
   };
 
   return (
@@ -129,20 +121,32 @@ export default function ClientsPage() {
                     <TableCell>{client.email}</TableCell>
                     <TableCell>{client.phone || 'N/A'}</TableCell>
                     <TableCell className="text-right">
-                      <DropdownMenu>
+                      <DropdownMenu onOpenChange={(open) => !open && setDeletingClientId(null)}>
                         <DropdownMenuTrigger asChild>
                           <Button variant="ghost" size="icon" disabled={isCheckingCases}>
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
+                           {deletingClientId === client.id ? (
+                            <div className="p-2">
+                                <SlideToDeleteButton onConfirm={() => confirmDelete(client)} />
+                            </div>
+                          ) : (
                           <DropdownMenuItem
-                            onClick={() => handleDeleteRequest(client)}
+                            onClick={async () => {
+                                const canDelete = await handleDeleteRequest(client);
+                                if (canDelete) {
+                                    setDeletingClientId(client.id);
+                                }
+                            }}
+                            onSelect={(e) => e.preventDefault()}
                             className="text-destructive focus:text-destructive"
                           >
                             <Trash2 className="mr-2 h-4 w-4" />
                             Delete
                           </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -161,22 +165,6 @@ export default function ClientsPage() {
         </CardContent>
       </Card>
       <AddClientDialog open={isAddClientOpen} onOpenChange={setIsAddClientOpen} />
-
-      <AlertDialog open={!!clientToDelete} onOpenChange={() => setClientToDelete(null)}>
-        <AlertDialogContent>
-            <AlertDialogHeader>
-            <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-            <AlertDialogDescription>
-                This action cannot be undone. This will permanently delete the client record for{" "}
-                <strong>{clientToDelete?.firstName} {clientToDelete?.lastName}</strong>.
-            </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <SlideToDeleteButton onConfirm={confirmDelete} />
-            </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
 
     </AppShell>
   );
