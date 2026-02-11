@@ -70,3 +70,75 @@
         100% { transform: rotate(-3deg); }
     }
 }
+
+.glow-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: hsl(var(--primary-foreground));
+    background-color: hsl(var(--primary));
+    border-radius: 9999px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    z-index: 1;
+}
+
+.glow-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(
+        from 180deg at 50% 50%,
+        hsl(var(--primary) / 0.8),
+        hsl(var(--primary) / 0.5),
+        transparent,
+        hsl(var(--primary) / 0.5),
+        hsl(var(--primary) / 0.8)
+    );
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    animation: rotate 6s linear infinite;
+    z-index: -1;
+}
+
+.glow-btn:hover::before {
+    opacity: 1;
+}
+
+.glow-btn[data-state='clicked'] {
+    transform: scale(0.97);
+}
+
+/* Destructive variant */
+.glow-btn.destructive {
+    background-color: hsl(var(--destructive));
+    color: hsl(var(--destructive-foreground));
+}
+
+.glow-btn.destructive::before {
+      background: conic-gradient(
+        from 180deg at 50% 50%,
+        hsl(var(--destructive) / 0.8),
+        hsl(var(--destructive) / 0.5),
+        transparent,
+        hsl(var(--destructive) / 0.5),
+        hsl(var(--destructive) / 0.8)
+    );
+}
+
+@keyframes rotate {
+    from {
+        transform: translate(-50%, -50%) rotate(0deg);
+    }
+    to {
+        transform: translate(-50%, -50%) rotate(360deg);
+    }
+}

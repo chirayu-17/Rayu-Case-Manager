@@ -12,7 +12,7 @@ import {
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { PatternText } from '@/components/ui/pattern-text';
-import { ShimmerButton } from './shimmer-button';
+import { GlowButton } from './glow-button';
 
 // Vertex shader source code
 const vertexSmokeySource = `
@@ -389,10 +389,9 @@ export function LoginForm() {
 
         {error && <p className="text-xs text-red-400 bg-red-900/40 p-3 rounded-lg text-center">{error}</p>}
         
-        <ShimmerButton
+        <GlowButton
           type="submit"
           disabled={isLoading}
-          background="hsl(var(--primary))"
           className="w-full"
         >
           <span className="whitespace-pre-wrap text-center text-sm font-medium leading-none tracking-tight text-primary-foreground flex items-center justify-center">
@@ -405,7 +404,7 @@ export function LoginForm() {
               </>
             )}
           </span>
-        </ShimmerButton>
+        </GlowButton>
 
 
         <div className="relative flex py-2 items-center">

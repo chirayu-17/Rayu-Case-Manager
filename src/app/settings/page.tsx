@@ -12,8 +12,8 @@ import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
-import { ShimmerButton } from '@/components/ui/shimmer-button';
 import { SkyToggle } from '@/components/ui/sky-toggle';
+import { GlowButton } from '@/components/ui/glow-button';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -70,12 +70,12 @@ export default function SettingsPage() {
           <CardContent>
           </CardContent>
           <CardFooter className="border-t pt-6">
-            <ShimmerButton background="hsl(var(--primary))" onClick={() => router.push('/profile')}>
+            <GlowButton onClick={() => router.push('/profile')}>
                 <span className='flex items-center justify-center text-sm'>
                   <User className="mr-2 h-4 w-4" />
                   Go to Profile
                 </span>
-            </ShimmerButton>
+            </GlowButton>
           </CardFooter>
         </Card>
 
@@ -146,12 +146,12 @@ export default function SettingsPage() {
                 </p>
             </CardContent>
             <CardFooter className="border-t pt-6">
-                <ShimmerButton background="hsl(var(--destructive))" onClick={handleLogout} >
+                <GlowButton variant="destructive" onClick={handleLogout} >
                     <span className='flex items-center justify-center text-sm'>
                       <LogOut className="mr-2 h-4 w-4" />
                       Logout
                     </span>
-                </ShimmerButton>
+                </GlowButton>
             </CardFooter>
         </Card>
       </div>
