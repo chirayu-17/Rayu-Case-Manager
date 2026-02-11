@@ -16,7 +16,6 @@ import { Bell, BellOff } from 'lucide-react';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
-import { SearchBar } from '@/components/ui/search-bar';
 
 export function Header() {
   const router = useRouter();
@@ -51,7 +50,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 flex h-16 shrink-0 items-center gap-4 border-b bg-background px-6">
       <div className="flex-1">
-        <SearchBar />
+        {/* Search bar removed to debug build issue */}
       </div>
       <Button
         variant="ghost"
