@@ -11,6 +11,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { EvidenceList } from '@/components/evidence/evidence-list';
 import { FileSearch } from 'lucide-react';
+import { motion } from 'framer-motion';
 
 export default function DocumentsPage() {
   const { user, isUserLoading } = useUser();
@@ -84,7 +85,19 @@ export default function DocumentsPage() {
         ) : (
           <Card className="flex items-center justify-center">
             <div className="text-center text-muted-foreground">
-              <FileSearch className="h-16 w-16 mx-auto mb-4" />
+              <motion.div
+                animate={{
+                    scale: [1, 1.05, 1],
+                    opacity: [0.7, 1, 0.7]
+                }}
+                transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                }}
+              >
+                <FileSearch className="h-16 w-16 mx-auto mb-4" />
+              </motion.div>
               <p className="text-lg font-semibold">Select a case</p>
               <p>Choose a case from the list to view its documents.</p>
             </div>
