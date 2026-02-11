@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, ChangeEvent } from 'react';
+import { useState, useRef, ChangeEvent, useEffect } from 'react';
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { useAuth, useUser } from '@/firebase';
@@ -17,9 +17,17 @@ export default function ProfilePage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
+  
+  const [newDisplayName, setNewDisplayName] = useState('');
   const [newAvatar, setNewAvatar] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (user) {
+        setNewDisplayName(user.displayName || '');
+    }
+  }, [user]);
 
   const getInitials = (email?: string | null) => {
     if (!email) return 'U';
@@ -50,25 +58,39 @@ export default function ProfilePage() {
   };
 
   const handleUpdateProfile = async () => {
-    if (!auth.currentUser || !newAvatar) return;
+    if (!auth.currentUser) return;
+    
+    const profileUpdates: { displayName?: string; photoURL?: string } = {};
 
-    setIsUploading(true);
-    try {
-      await updateProfile(auth.currentUser, {
-        photoURL: newAvatar,
+    if (newDisplayName && newDisplayName !== (user?.displayName || '')) {
+      profileUpdates.displayName = newDisplayName;
+    }
+    if (newAvatar) {
+      profileUpdates.photoURL = newAvatar;
+    }
+
+    if (Object.keys(profileUpdates).length === 0) {
+      toast({
+        description: "No changes to save.",
       });
+      return;
+    }
+
+    setIsUpdating(true);
+    try {
+      await updateProfile(auth.currentUser, profileUpdates);
       toast({
         title: 'Profile Updated',
-        description: 'Your profile picture has been successfully updated.',
+        description: 'Your profile has been successfully updated.',
       });
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Update Failed',
-        description: error.message || 'Could not update your profile picture.',
+        description: error.message || 'Could not update your profile.',
       });
     } finally {
-      setIsUploading(false);
+      setIsUpdating(false);
       setNewAvatar(null);
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -77,6 +99,7 @@ export default function ProfilePage() {
   };
 
   const currentPhotoURL = newAvatar || user?.photoURL;
+  const hasChanges = newAvatar !== null || newDisplayName !== (user?.displayName || '');
 
   return (
     <AppShell>
@@ -119,29 +142,41 @@ export default function ProfilePage() {
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="picture">Change Profile Picture</Label>
-            <Input 
-              id="picture" 
-              type="file" 
-              accept="image/png, image/jpeg, image/gif"
-              onChange={handleFileChange}
-              ref={fileInputRef}
-              className="hidden"
-            />
-            {newAvatar && (
-                <p className="text-sm text-muted-foreground">New profile picture selected. Click 'Save Changes' to apply.</p>
-            )}
+          <div className="space-y-4">
+            <div className="space-y-2">
+                <Label htmlFor="displayName">Display Name</Label>
+                <Input 
+                    id="displayName" 
+                    type="text"
+                    value={newDisplayName}
+                    onChange={(e) => setNewDisplayName(e.target.value)}
+                    disabled={isUserLoading}
+                />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="picture">Change Profile Picture</Label>
+              <Input 
+                id="picture" 
+                type="file" 
+                accept="image/png, image/jpeg, image/gif"
+                onChange={handleFileChange}
+                ref={fileInputRef}
+                className="hidden"
+              />
+              {newAvatar && (
+                  <p className="text-sm text-muted-foreground">New profile picture selected. Click 'Save Changes' to apply.</p>
+              )}
+            </div>
           </div>
-
         </CardContent>
         <CardFooter className="border-t pt-6">
-           <Button onClick={handleUpdateProfile} disabled={!newAvatar || isUploading}>
-            {isUploading ? 'Saving...' : 'Save Changes'}
+           <Button onClick={handleUpdateProfile} disabled={!hasChanges || isUpdating}>
+            {isUpdating ? 'Saving...' : 'Save Changes'}
           </Button>
-          {newAvatar && (
+          {hasChanges && (
             <Button variant="ghost" onClick={() => {
               setNewAvatar(null);
+              setNewDisplayName(user?.displayName || '');
               if (fileInputRef.current) {
                 fileInputRef.current.value = '';
               }
