@@ -3,12 +3,6 @@ import type {NextConfig} from 'next';
 const nextConfig: NextConfig = {
   // This allows the development server to be recognized by authentication providers like Firebase.
   allowedDevOrigins: ["https://6000-firebase-studio-1769678689171.cluster-xpmcxs2fjnhg6xvn446ubtgpio.cloudworkstations.dev"],
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
   images: {
     remotePatterns: [
       {

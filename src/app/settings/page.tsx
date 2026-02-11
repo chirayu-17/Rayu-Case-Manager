@@ -3,28 +3,25 @@
 import { AppShell } from '@/components/shared/app-shell';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription, CardFooter } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { useTheme } from '@/components/theme-provider';
 import { LogOut, User, KeyRound } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import SkyToggle from '@/components/ui/sky-toggle';
 import { ShimmerButton } from '@/components/ui/shimmer-button';
 
 export default function SettingsPage() {
-  const { theme } = useTheme();
   const { toast } = useToast();
   const [notificationsOn, setNotificationsOn] = useState(true);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const router = useRouter();
   const auth = useAuth();
-  const { user } = useUser();
+  const { user, isUserLoading } = useUser();
 
   const handleToggleNotifications = (checked: boolean) => {
     setNotificationsOn(checked);
@@ -58,7 +55,7 @@ export default function SettingsPage() {
 
   return (
     <AppShell>
-      <div className="space-y-8 max-w-4xl mx-auto" suppressHydrationWarning>
+      <div className="space-y-8 max-w-4xl mx-auto">
         <div className="space-y-2">
             <h1 className="text-3xl font-bold font-headline">Settings</h1>
             <p className="text-muted-foreground">Manage your account and application settings.</p>
@@ -89,12 +86,17 @@ export default function SettingsPage() {
                 <CardDescription>Manage your account security settings.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Button onClick={() => setIsChangePasswordOpen(true)} disabled={!hasPasswordProvider} suppressHydrationWarning>
+                <Button onClick={() => setIsChangePasswordOpen(true)} disabled={!hasPasswordProvider || isUserLoading}>
                     <KeyRound className="mr-2 h-4 w-4" />
                     Change Password
                 </Button>
                 <p className="text-xs text-muted-foreground mt-2">
-                    {hasPasswordProvider ? "Change your account password." : "Password change is not available for your sign-in method."}
+                    {isUserLoading 
+                        ? "Loading..." 
+                        : hasPasswordProvider 
+                            ? "Change your account password." 
+                            : "Password change is not available for your sign-in method."
+                    }
                 </p>
             </CardContent>
         </Card>
@@ -115,7 +117,6 @@ export default function SettingsPage() {
                     id="notifications-switch"
                     checked={notificationsOn}
                     onCheckedChange={handleToggleNotifications}
-                    suppressHydrationWarning
                 />
             </div>
           </CardContent>
@@ -130,7 +131,6 @@ export default function SettingsPage() {
           <CardContent className="pt-6">
             <div className="flex items-center gap-4">
               <ThemeToggle />
-              <SkyToggle />
             </div>
           </CardContent>
         </Card>
