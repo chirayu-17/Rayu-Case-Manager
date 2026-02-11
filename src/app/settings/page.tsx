@@ -126,10 +126,9 @@ export default function SettingsPage() {
         <Card>
             <CardHeader>
                 <CardTitle>Theme</CardTitle>
-                <CardDescription>Customize the look and feel of the application.</CardDescription>
             </CardHeader>
-            <CardContent className="pt-6">
-                <div className="flex items-center justify-end p-4 rounded-lg border">
+            <CardContent>
+                <div className="flex items-center justify-start p-4 rounded-lg border">
                     <SkyToggle />
                 </div>
             </CardContent>
