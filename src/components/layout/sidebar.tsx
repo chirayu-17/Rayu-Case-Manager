@@ -14,7 +14,6 @@ import {
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
 import { motion } from 'framer-motion';
-import { useTheme } from '@/components/theme-provider';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
@@ -29,26 +28,37 @@ const navLinks: NavLink[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { theme } = useTheme();
-
-  const logoId = theme === 'dark' ? 'app-logo-dark' : 'app-logo-light';
-  const logoImage = PlaceHolderImages.find((img) => img.id === logoId);
-
+  
+  const lightLogo = PlaceHolderImages.find((img) => img.id === 'app-logo-light');
+  const darkLogo = PlaceHolderImages.find((img) => img.id === 'app-logo-dark');
 
   return (
     <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
       <div className="p-6 h-[104px] flex items-center justify-center">
         <Link href="/dashboard" className="block">
-          {logoImage ? (
+           {lightLogo && (
             <Image
-              src={logoImage.imageUrl}
+              className="dark:hidden"
+              src={lightLogo.imageUrl}
               alt="RayuSH Case Manager Logo"
               width={160}
               height={56}
-              data-ai-hint={logoImage.imageHint}
+              data-ai-hint={lightLogo.imageHint}
               priority
             />
-          ) : (
+          )}
+          {darkLogo && (
+            <Image
+              className="hidden dark:block"
+              src={darkLogo.imageUrl}
+              alt="RayuSH Case Manager Logo"
+              width={160}
+              height={56}
+              data-ai-hint={darkLogo.imageHint}
+              priority
+            />
+          )}
+          {!lightLogo && !darkLogo && (
             <>
               <div className="flex items-center gap-2">
                 <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
