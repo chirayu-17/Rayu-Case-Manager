@@ -129,10 +129,7 @@ export default function SettingsPage() {
                 <CardDescription>Customize the look and feel of the application.</CardDescription>
             </CardHeader>
             <CardContent className="pt-6">
-                <div className="flex items-center justify-between p-4 rounded-lg border">
-                    <div>
-                        <Label htmlFor="theme-switch" className="font-semibold">Mode</Label>
-                    </div>
+                <div className="flex items-center justify-end p-4 rounded-lg border">
                     <SkyToggle />
                 </div>
             </CardContent>
