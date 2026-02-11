@@ -1,18 +1,6 @@
 {
   "placeholderImages": [
     {
-      "id": "app-logo-light",
-      "description": "Application logo for the sidebar in light mode",
-      "imageUrl": "https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/rayush-logo-light.png",
-      "imageHint": "company logo"
-    },
-    {
-      "id": "app-logo-dark",
-      "description": "Application logo for the sidebar in dark mode",
-      "imageUrl": "https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/rayush-logo-dark.png",
-      "imageHint": "company logo"
-    },
-    {
       "id": "user-avatar",
       "description": "User avatar in the header",
       "imageUrl": "https://images.unsplash.com/flagged/photo-1570612861542-284f4c12e75f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxwZXJzb258ZW58MHx8fHwxNzY5NTkzNDA1fDA&ixlib=rb-4.1.0&q=80&w=1080",
