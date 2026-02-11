@@ -11,7 +11,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { GooeyText } from "@/components/ui/gooey-text-morphing";
+import { PatternText } from '@/components/ui/pattern-text';
 import { ShimmerButton } from './shimmer-button';
 
 // Vertex shader source code
@@ -305,14 +305,13 @@ export function LoginForm() {
 
   return (
     <div className="w-full max-w-sm p-8 space-y-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 shadow-2xl">
-      <div className="text-center h-20 mb-2">
-        <GooeyText
-          texts={["RayuSH", "Case Manager"]}
-          className="font-headline"
-          textClassName="text-4xl font-bold text-white"
-        />
+      <div className="text-center">
+        <PatternText text="RayuSH" className="text-6xl text-white" />
+        <p className="font-code text-sm text-gray-300 -mt-2">
+            Case Manager
+        </p>
       </div>
-      <p className="text-center -mt-4 text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
+      <p className="text-center text-sm text-gray-300">{isSignUp ? 'Enter your details to get started' : 'Sign in to continue'}</p>
       
       <form className="space-y-8" onSubmit={handleAuthAction}>
         {isSignUp && (
