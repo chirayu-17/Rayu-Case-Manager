@@ -17,6 +17,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { useToast } from '@/hooks/use-toast';
 import { SearchBar } from '@/components/ui/search-bar';
+import { SkyToggle } from '../ui/sky-toggle';
 
 export function Header() {
   const router = useRouter();
@@ -63,6 +64,7 @@ export function Header() {
         {notificationsOn ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5 text-muted-foreground" />}
         <span className="sr-only">Toggle Notifications</span>
       </Button>
+      <SkyToggle />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button

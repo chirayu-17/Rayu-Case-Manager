@@ -13,7 +13,6 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { ShimmerButton } from '@/components/ui/shimmer-button';
-import { SkyToggle } from '@/components/ui/sky-toggle';
 
 export default function SettingsPage() {
   const { toast } = useToast();
@@ -118,27 +117,6 @@ export default function SettingsPage() {
                     checked={notificationsOn}
                     onCheckedChange={handleToggleNotifications}
                 />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Appearance Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Appearance</CardTitle>
-            <CardDescription>Customize the look and feel of the application.</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between p-4 rounded-lg border">
-              <div>
-                <Label htmlFor="theme-toggle" className="font-semibold">
-                  Theme
-                </Label>
-                <p className="text-sm text-muted-foreground">
-                  Toggle between light and dark mode.
-                </p>
-              </div>
-              <SkyToggle />
             </div>
           </CardContent>
         </Card>
