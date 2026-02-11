@@ -6,7 +6,7 @@ import { useTheme } from '@/components/theme-provider';
 
 const StyledWrapper = styled.div`
   .theme-switch {
-    --toggle-size: 30px;
+    --toggle-size: 24px;
     /* the size is adjusted using font-size,
        this is not transform scale,
        so you can choose any size */
