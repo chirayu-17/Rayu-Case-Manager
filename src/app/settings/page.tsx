@@ -132,7 +132,6 @@ export default function SettingsPage() {
                 <div className="flex items-center justify-between p-4 rounded-lg border">
                     <div>
                         <Label htmlFor="theme-switch" className="font-semibold">Mode</Label>
-                        <p className="text-sm text-muted-foreground">Toggle between light and dark themes.</p>
                     </div>
                     <SkyToggle />
                 </div>
