@@ -36,35 +36,22 @@ export function Sidebar() {
     <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
       <div className="p-6 h-[104px] flex items-center justify-center">
         <Link href="/dashboard" className="block">
-           {(lightLogo && darkLogo) ? (
-            <>
-              <Image
-                className="dark:hidden"
-                src={lightLogo.imageUrl}
-                alt="RayuSH Case Manager Logo"
-                width={160}
-                height={56}
-                data-ai-hint={lightLogo.imageHint}
-              />
-              <Image
-                className="hidden dark:block"
-                src={darkLogo.imageUrl}
-                alt="RayuSH Case Manager Logo"
-                width={160}
-                height={56}
-                data-ai-hint={darkLogo.imageHint}
-              />
-            </>
-           ) : (
-            <>
-              <div className="flex items-center gap-2">
-                <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Case Management System
-              </p>
-            </>
-           )}
+            <Image
+              className="dark:hidden"
+              src={lightLogo!.imageUrl}
+              alt="RayuSH Case Manager Logo"
+              width={160}
+              height={56}
+              data-ai-hint={lightLogo!.imageHint}
+            />
+            <Image
+              className="hidden dark:block"
+              src={darkLogo!.imageUrl}
+              alt="RayuSH Case Manager Logo"
+              width={160}
+              height={56}
+              data-ai-hint={darkLogo!.imageHint}
+            />
         </Link>
       </div>
 
