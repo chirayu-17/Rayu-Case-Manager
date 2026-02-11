@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import {
@@ -13,6 +14,8 @@ import {
 } from 'lucide-react';
 import type { NavLink } from '@/lib/mock-data';
 import { motion } from 'framer-motion';
+import { useTheme } from '@/components/theme-provider';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 
 const navLinks: NavLink[] = [
@@ -26,17 +29,35 @@ const navLinks: NavLink[] = [
 
 export function Sidebar() {
   const pathname = usePathname();
+  const { theme } = useTheme();
+
+  const logoId = theme === 'dark' ? 'app-logo-dark' : 'app-logo-light';
+  const logoImage = PlaceHolderImages.find((img) => img.id === logoId);
+
 
   return (
     <aside className="hidden md:flex fixed left-0 top-0 z-50 h-full w-64 flex-col border-r bg-background">
-      <div className="p-6">
+      <div className="p-6 h-[104px] flex items-center justify-center">
         <Link href="/dashboard" className="block">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Case Management System
-          </p>
+          {logoImage ? (
+            <Image
+              src={logoImage.imageUrl}
+              alt="RayuSH Case Manager Logo"
+              width={160}
+              height={56}
+              data-ai-hint={logoImage.imageHint}
+              priority
+            />
+          ) : (
+            <>
+              <div className="flex items-center gap-2">
+                <h1 className="text-2xl font-bold text-primary font-headline">RayuSH</h1>
+              </div>
+              <p className="text-sm text-muted-foreground">
+                Case Management System
+              </p>
+            </>
+          )}
         </Link>
       </div>
 
