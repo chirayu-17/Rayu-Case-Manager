@@ -306,8 +306,8 @@ export function LoginForm() {
   return (
     <div className="w-full max-w-sm p-8 space-y-6 bg-white/10 backdrop-blur-lg rounded-2xl border border-white/20 shadow-2xl">
       <div className="text-center">
-        <PatternText text="RayuSH" className="text-6xl text-white" />
-        <p className="font-code text-sm text-gray-300 -mt-2">
+        <PatternText text="RayuSH" className="text-5xl text-white" />
+        <p className="font-code text-sm text-gray-300">
             Case Manager
         </p>
       </div>
