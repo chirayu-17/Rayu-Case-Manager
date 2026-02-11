@@ -13,9 +13,9 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { ChangePasswordDialog } from '@/components/settings/change-password-dialog';
 import { SkyToggle } from '@/components/ui/sky-toggle';
-import { GlowButton } from '@/components/ui/glow-button';
 import { Liquid } from '@/components/ui/button-1';
 import type { Colors } from '@/components/ui/button-1';
+import { ShimmerButton } from '@/components/ui/shimmer-button';
 
 const COLORS: Colors = {
     color1: '#FFFFFF',
@@ -197,12 +197,12 @@ export default function SettingsPage() {
                 </p>
             </CardContent>
             <CardFooter className="border-t pt-6">
-                <GlowButton variant="destructive" onClick={handleLogout} >
-                    <span className='flex items-center justify-center text-sm'>
+                <ShimmerButton background="hsl(var(--destructive))" onClick={handleLogout}>
+                    <span className='flex items-center justify-center text-sm text-destructive-foreground'>
                       <LogOut className="mr-2 h-4 w-4" />
                       Logout
                     </span>
-                </GlowButton>
+                </ShimmerButton>
             </CardFooter>
         </Card>
       </div>
