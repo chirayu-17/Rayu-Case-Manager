@@ -126,11 +126,15 @@ export default function SettingsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Appearance</CardTitle>
-            <CardDescription>Toggle between light and dark mode for the application.</CardDescription>
+            <CardDescription>Customize the look and feel of the application.</CardDescription>
           </CardHeader>
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-4">
-              <ThemeToggle />
+          <CardContent>
+            <div className="flex items-center justify-between p-4 rounded-lg border">
+                <div>
+                    <Label htmlFor="theme-toggle" className="font-semibold">Theme</Label>
+                    <p className="text-sm text-muted-foreground">Toggle between light and dark mode.</p>
+                </div>
+                <ThemeToggle />
             </div>
           </CardContent>
         </Card>
