@@ -16,8 +16,9 @@ function HandWrittenTitle({
             pathLength: 1,
             opacity: 1,
             transition: {
-                pathLength: { duration: 2.5, ease: "easeInOut" },
-                opacity: { duration: 0.5 },
+              // This array [0.42, 0, 0.58, 1] is the math equivalent of "easeInOut"
+              pathLength: { duration: 2, ease: [0.42, 0, 0.58, 1] }, 
+              opacity: { duration: 0.01 },
             },
         },
     };
