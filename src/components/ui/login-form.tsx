@@ -96,10 +96,10 @@ export function SmokeyBackground({
   className = "",
 }: SmokeyBackgroundProps): JSX.Element {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  const [isHovering, setIsHovering] = useState(false);
+  const mousePositionRef = useRef({ x: 0, y: 0 });
+  const isHoveringRef = useRef(false);
+  const animationFrameId = useRef<number>();
 
-  // Helper to convert hex color to RGB (0-1 range)
   const hexToRgb = (hex: string): [number, number, number] => {
     const r = parseInt(hex.substring(1, 3), 16) / 255;
     const g = parseInt(hex.substring(3, 5), 16) / 255;
@@ -116,6 +116,8 @@ export function SmokeyBackground({
       console.error("WebGL not supported");
       return;
     }
+    
+    let program: WebGLProgram | null = null;
 
     const compileShader = (type: number, source: string): WebGLShader | null => {
       const shader = gl.createShader(type);
@@ -134,7 +136,7 @@ export function SmokeyBackground({
     const fragmentShader = compileShader(gl.FRAGMENT_SHADER, fragmentSmokeySource);
     if (!vertexShader || !fragmentShader) return;
 
-    const program = gl.createProgram();
+    program = gl.createProgram();
     if (!program) return;
     gl.attachShader(program, vertexShader);
     gl.attachShader(program, fragmentShader);
@@ -164,7 +166,20 @@ export function SmokeyBackground({
     const [r, g, b] = hexToRgb(color);
     gl.uniform3f(uColorLocation, r, g, b);
 
+    const handleMouseMove = (event: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mousePositionRef.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    };
+    const handleMouseEnter = () => { isHoveringRef.current = true; };
+    const handleMouseLeave = () => { isHoveringRef.current = false; };
+
+    canvas.addEventListener("mousemove", handleMouseMove);
+    canvas.addEventListener("mouseenter", handleMouseEnter);
+    canvas.addEventListener("mouseleave", handleMouseLeave);
+
     const render = () => {
+      if(!gl || !program) return;
+      
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if(canvas.width !== width || canvas.height !== height){
@@ -177,22 +192,11 @@ export function SmokeyBackground({
 
       gl.uniform2f(iResolutionLocation, width, height);
       gl.uniform1f(iTimeLocation, currentTime);
-      gl.uniform2f(iMouseLocation, isHovering ? mousePosition.x : width / 2, isHovering ? height - mousePosition.y : height / 2);
+      gl.uniform2f(iMouseLocation, isHoveringRef.current ? mousePositionRef.current.x : width / 2, isHoveringRef.current ? height - mousePositionRef.current.y : height / 2);
 
       gl.drawArrays(gl.TRIANGLES, 0, 6);
-      requestAnimationFrame(render);
+      animationFrameId.current = requestAnimationFrame(render);
     };
-
-    const handleMouseMove = (event: MouseEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      setMousePosition({ x: event.clientX - rect.left, y: event.clientY - rect.top });
-    };
-    const handleMouseEnter = () => setIsHovering(true);
-    const handleMouseLeave = () => setIsHovering(false);
-
-    canvas.addEventListener("mousemove", handleMouseMove);
-    canvas.addEventListener("mouseenter", handleMouseEnter);
-    canvas.addEventListener("mouseleave", handleMouseLeave);
 
     render();
 
@@ -200,8 +204,16 @@ export function SmokeyBackground({
       canvas.removeEventListener("mousemove", handleMouseMove);
       canvas.removeEventListener("mouseenter", handleMouseEnter);
       canvas.removeEventListener("mouseleave", handleMouseLeave);
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+      }
+       if (gl && program) {
+        gl.deleteProgram(program);
+      }
+      if (vertexShader) gl.deleteShader(vertexShader);
+      if (fragmentShader) gl.deleteShader(fragmentShader);
     };
-  }, [isHovering, mousePosition, color]);
+  }, [color]);
 
   const finalBlurClass = blurClassMap[backdropBlurAmount as BlurSize] || blurClassMap["sm"];
 
@@ -212,6 +224,7 @@ export function SmokeyBackground({
     </div>
   );
 }
+
 
 /**
  * A glassmorphism-style login form component with animated labels and Google login.
