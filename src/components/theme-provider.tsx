@@ -8,6 +8,9 @@ type ThemeProviderProps = {
   children: React.ReactNode
   defaultTheme?: Theme
   storageKey?: string
+  attribute?: string
+  enableSystem?: boolean
+  disableTransitionOnChange?: boolean
 }
 
 type ThemeProviderState = {
@@ -26,6 +29,9 @@ export function ThemeProvider({
   children,
   defaultTheme = "system",
   storageKey = "rayush-theme",
+  attribute = "class",
+  enableSystem = true,
+  disableTransitionOnChange = false,
   ...props
 }: ThemeProviderProps) {
   // Use a state that is consistent on server and client for the initial render
