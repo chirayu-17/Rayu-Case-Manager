@@ -1,9 +1,14 @@
-import type {Metadata} from 'next';
+import type { Metadata } from 'next';
+import { Inter, Playfair_Display, Courier_Prime } from 'next/font/google'; // Optimized Fonts
 import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { ThemeProvider } from '@/components/theme-provider';
-import ClickSpark from '@/components/ui/click-spark';
+
+// Configure fonts for better performance and deployment stability
+const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-playfair' });
+const courier = Courier_Prime({ weight: ['400', '700'], subsets: ['latin'], variable: '--font-courier' });
 
 export const metadata: Metadata = {
   title: 'RayuSH Case Manager',
@@ -16,21 +21,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600&family=Playfair+Display:wght@400..900&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased bg-background h-full" suppressHydrationWarning>
-        <ClickSpark>
-          <ThemeProvider>
-            <FirebaseClientProvider>
-              {children}
-            </FirebaseClientProvider>
+    // Added the font variables to the className
+    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${playfair.variable} ${courier.variable} h-full`}>
+      <body className="font-body antialiased bg-background h-full">
+        <ThemeProvider 
+          attribute="class" 
+          defaultTheme="system" 
+          enableSystem 
+          disableTransitionOnChange
+        >
+          <FirebaseClientProvider>
+            {children}
             <Toaster />
-          </ThemeProvider>
-        </ClickSpark>
+          </FirebaseClientProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
